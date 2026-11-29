@@ -34,16 +34,14 @@ flowchart LR
 
 VDOT 按字段回绕。AC 在相邻字段间插入守卫位，将点积结果和对应旧目的字段打包后执行一次加法，再移除守卫位。字段自身的进位由守卫位截住。OW 以零为算术初值，MGU 继续按原有向量规则合并谓词和尾部。
 
-同一完整 FU 在 Nangate45 典型角、10 ns 约束下做布线对照。守卫位实现将标准单元面积从 40,487.6 µm² 降至 40,079.3 µm²，最差 setup 裕量从 5.073 ns 增至 5.424 ns。同一活动序列的功耗估算从 4.711 mW 降至 4.684 mW。两版最小接收间隔均为 1 周期，固定测试接口的有效输出观察延迟均为 3 周期。两版仍有小幅 hold 违例。
-
 ## 验证与复现
 
 每档香山整核协同仿真通过 2,062 条正常记录，含 266 个配置各一例正数、负数和边界的活动写回，以及 48 项具名机制。B 的定向追踪记录了两执行口同拍接收、分别写回并正常退休。按配置 ID 可定位独立标量期望、ELF、写回结果和收集日志。 [配置索引](evidence/ACCEPTANCE-MATRIX-MAIN.json) · [整核证据](evidence/LATEST-SIGNED-ACCEPTANCE.json)
 
 | 复现入口 | 内容 |
 | --- | --- |
-| [竞赛材料](docs/COMPETITION-DOCUMENTS.md) | 正式 Word/PDF、逐配置通路附件、两版可编辑答辩 PPTX |
-| [从干净检出开始](docs/GET-STARTED.md) | 固定提交、资产 SHA-256、源码重放和本地核验 |
+| [竞赛材料](docs/COMPETITION-DOCUMENTS.md) | 三阶段正式 Word/PDF、数据通路图和选拔赛答辩 PPTX |
+| [从干净检出开始](docs/GET-STARTED.md) | 固定版本、资产获取、源码重放和离线复查 |
 | [Linux 构建与复跑](docs/LINUX-SHORTEST-COMMANDS.md) | 生成 A/B RTL、Verilator 整核 emu、NEMU CLI 和 reference |
 | [构建产物及数据](assets/INDEX.json) | 双档生成 RTL、源码、工具锁和验证资产 |
 | [NEMU 复现说明](docs/NEMU-PRODUCT-BOUNDARIES.md) | 源码重建、CLI 和 reference 实测，以及生产配对身份 |

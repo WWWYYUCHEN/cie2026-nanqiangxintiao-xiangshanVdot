@@ -4,7 +4,7 @@
 
 ```sh
 FETCH_WORK=$(mktemp -d)
-TEAM_REPO=https://github.com/WWWYYUCHEN/cie2026-nanqiangxintiao-xiangshanVdot.git
+TEAM_REPO=https://github.com/WWWYYUCHEN/cie2026-qunxianxintiao-xiangshanVdot.git
 git clone "$TEAM_REPO" "$FETCH_WORK/repo"
 git -C "$FETCH_WORK/repo" checkout --detach "$S"
 REPO=$(cd "$FETCH_WORK/repo" && pwd -P)
