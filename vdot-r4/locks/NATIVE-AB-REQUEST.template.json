@@ -1,0 +1,57 @@
+{
+  "schema": "vdot-r4-native-ab-queue/1",
+  "authorized_for_native_ab": false,
+  "freeze_queue_id": null,
+  "expires_utc": null,
+  "n8_completion": {
+    "path": null,
+    "sha256": null
+  },
+  "cpu_affinity": null,
+  "roles": [
+    "A",
+    "B"
+  ],
+  "work": "$SCRATCH",
+  "archive_directory": "$SCRATCH/archives",
+  "source_canonical_sha256": "4a56971a8fe96534ddbf4579f55fdb12f0b8aa88348042579fbd880a0f04f977",
+  "common_reference_sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+  "common_reference_mode": "historical-build02",
+  "reference_build_evidence": null,
+  "reference_compile_receipt": null,
+  "inputs": {
+    "source": "$SOURCE",
+    "source_context": "$SOURCE_CONTEXT",
+    "tools": "$TOOLS",
+    "native_cache": "$NATIVE_CACHE",
+    "coursier_cache": "$COURSIER_CACHE",
+    "cache_map": "$CACHE_MAP",
+    "reference_source": "$REFERENCE_SOURCE",
+    "reference_so": "$REFERENCE_SO",
+    "reference_binding": "$REFERENCE_BINDING"
+  },
+  "serialization_locks": [
+    {
+      "role": "build",
+      "path": null,
+      "device": null,
+      "inode": null
+    },
+    {
+      "role": "core",
+      "path": null,
+      "device": null,
+      "inode": null
+    }
+  ],
+  "role_start_free_bytes": 6227702579,
+  "start_min_MemAvailable_bytes": 10737418240,
+  "resource_policy": {
+    "min_free_bytes": 2147483648,
+    "min_MemAvailable_bytes": 2147483648,
+    "max_new_output_bytes": 4294967296,
+    "stage_wall_seconds": 7200,
+    "sample_seconds": 5,
+    "lock_poll_seconds": 5
+  }
+}

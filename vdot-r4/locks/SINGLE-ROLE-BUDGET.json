@@ -1,0 +1,65 @@
+{
+  "schema": "vdot-r4-single-role-storage-budget/2",
+  "snapshot_source": "Main-agent observations supplied 2026-11-29; not a new VM query",
+  "observed_guest_free_GiB": 7.7,
+  "existing_original_A_B_already_retained": true,
+  "original_outputs_GiB_each": 2.3,
+  "original_role_breakdown_GiB": {
+    "RTL": 1.0,
+    "Verilator": 1.3
+  },
+  "observed_build_wall_minutes_each_approx": 35,
+  "observed_stage_peak_RSS_GiB_approx": 7,
+  "canonical_regular_source_bytes": 196095328,
+  "selected_source_plus_new_Git_planning_GiB_range": [
+    0.25,
+    0.35
+  ],
+  "new_plugin_download_upper_observed_bytes": 30836752,
+  "existing_tool_rebuild_required": false,
+  "duplicate_optional_tool_archives_required": false,
+  "Mill_logs_cache_temporary_unmeasured_allowance_GiB_range": [
+    0.45,
+    1.15
+  ],
+  "one_new_role_incremental_planning_GiB_range": [
+    3.0,
+    3.8
+  ],
+  "two_new_roles_retained_incremental_planning_GiB_range": [
+    5.3,
+    6.1
+  ],
+  "example_remaining_free_reserve_GiB": 2,
+  "one_role_plus_reserve_GiB_range": [
+    5.0,
+    5.8
+  ],
+  "two_roles_plus_reserve_GiB_range": [
+    7.3,
+    8.1
+  ],
+  "one_new_role_may_be_planned_with_guard": true,
+  "two_new_roles_fit_unconditionally": false,
+  "recommended_order": [
+    "retain originalA/B",
+    "prepare one new canonical XS/Git + shared locked cache + explicit reference",
+    "build newA only under owner slot",
+    "host receives and verifies newA evidence/products",
+    "owner decides whether to release ONLY newA scratch; no automatic deletion",
+    "build newB with unchanged source/tool/reference/profile and fresh output"
+  ],
+  "alternative": "Keep both new roles only after actual cache/Mill growth and disk high-water prove the requested reserve; otherwise use another volume.",
+  "current_VM_free_space_not_remeasured": true,
+  "planning_values_not_measured_new_peak": true,
+  "resource_policy_values_owner_supplied": true,
+  "no_existing_products_removed": true,
+  "light_preflight_actual_free_bytes": 7156555776,
+  "role_start_free_bytes": 6227702579,
+  "run_free_reserve_bytes": 2147483648,
+  "concurrent_shared_locks_acquired": false,
+  "two_new_roles_retained_with_reserve_guaranteed": false,
+  "post_A_archive_B_gate": "Recheck real free bytes; preserve and block if below start threshold",
+  "source_relocation_and_dependency_metadata_measured": true,
+  "native_rebuild_new_peak_measured": false
+}

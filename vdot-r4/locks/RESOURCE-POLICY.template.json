@@ -1,0 +1,9 @@
+{
+  "min_free_bytes": null,
+  "min_MemAvailable_bytes": null,
+  "max_new_output_bytes": null,
+  "stage_wall_seconds": null,
+  "sample_seconds": 2,
+  "notes": "Owner chooses actual thresholds. 2GiB disk reserve is a planning example only; final peak unknown. Guard counts role output, evidence and source/out.",
+  "lock_poll_seconds": 5
+}

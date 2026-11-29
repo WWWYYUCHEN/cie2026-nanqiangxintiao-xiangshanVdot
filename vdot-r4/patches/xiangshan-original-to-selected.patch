@@ -1,0 +1,1569 @@
+diff --git a/src/main/scala/top/Configs.scala b/src/main/scala/top/Configs.scala
+index 125bbfe28b7d6f94c5008d69b675a18313f97e1b..2d69abe8cda0448a50bb27538fccac4f01fce15a 100644
+--- a/src/main/scala/top/Configs.scala
++++ b/src/main/scala/top/Configs.scala
+@@ -241,6 +241,16 @@
+       )
+   })
+ )
++
++// A/B share MinimalConfig, the VDOT pipeline, and every non-VDOT setting.
++class MinimalVdotConfig(n: Int, enableVfex2: Boolean) extends Config(
++  new MinimalConfig(n).alter((site, here, up) => {
++    case XSTileKey => up(XSTileKey).map(_.copy(vdotEnableVfex2 = enableVfex2))
++  })
++)
++
++class MinimalVdotSingleConfig(n: Int = 1) extends MinimalVdotConfig(n, enableVfex2 = false)
++class MinimalVdotDualConfig(n: Int = 1) extends MinimalVdotConfig(n, enableVfex2 = true)
+ 
+ // Non-synthesizable MinimalConfig, for fast simulation only
+ class MinimalSimConfig(n: Int = 1) extends Config(
+diff --git a/src/main/scala/xiangshan/Parameters.scala b/src/main/scala/xiangshan/Parameters.scala
+index 40b33dfcec1cc4a4da66b3349d1221b38435f65e..13f68415a42c4ba6ccfa843a26f00e5be4c9467b 100644
+--- a/src/main/scala/xiangshan/Parameters.scala
++++ b/src/main/scala/xiangshan/Parameters.scala
+@@ -44,7 +44,7 @@
+ import xiangshan.cache.wpu.WPUParameters
+ import coupledL2._
+ import coupledL2.tl2chi._
+-import xiangshan.backend.datapath.WakeUpConfig
++import xiangshan.backend.datapath.{VdotVfexPortPolicy, WakeUpConfig}
+ import xiangshan.mem.prefetch.{PrefetcherParams, SMSParams}
+ 
+ import scala.math.{max, min, pow}
+@@ -210,6 +210,7 @@
+   MemRegCacheSize: Int = 12,
+   intSchdVlWbPort: Int = 0,
+   vfSchdVlWbPort: Int = 1,
++  vdotEnableVfex2: Boolean = false,
+   prefetcher: Option[PrefetcherParams] = Some(SMSParams()),
+   IfuRedirectNum: Int = 1,
+   LoadPipelineWidth: Int = 3,
+@@ -443,7 +444,7 @@
+ 
+   val vfSchdParams = {
+     implicit val schdType: SchedulerType = VfScheduler()
+-    SchdBlockParams(Seq(
++    val baseIssueBlocks = Seq(
+       IssueBlockParams(Seq(
+         ExeUnitParams("VFEX0", Seq(VfmaCfg, VialuCfg, VimacCfg, VppuCfg), Seq(VfWB(port = 0, 0), V0WB(port = 0, 0)), Seq(Seq(VfRD(0, 0)), Seq(VfRD(1, 0)), Seq(VfRD(2, 0)), Seq(V0RD(0, 0)), Seq(VlRD(0, 0)))),
+         ExeUnitParams("VFEX1", Seq(VfaluCfg, VfcvtCfg, VipuCfg, VSetRvfWvfCfg), Seq(VfWB(port = 0, 1), V0WB(port = 0, 1), VlWB(port = vfSchdVlWbPort, 0), IntWB(port = 1, 1), FpWB(port = 0, 1)), Seq(Seq(VfRD(0, 1)), Seq(VfRD(1, 1)), Seq(VfRD(2, 1)), Seq(V0RD(0, 1)), Seq(VlRD(0, 1)))),
+@@ -455,7 +456,20 @@
+       IssueBlockParams(Seq(
+         ExeUnitParams("VFEX4", Seq(VfdivCfg, VidivCfg), Seq(VfWB(port = 3, 1), V0WB(port = 3, 1)), Seq(Seq(VfRD(3, 2)), Seq(VfRD(4, 2)), Seq(VfRD(5, 2)), Seq(V0RD(1, 2)), Seq(VlRD(1, 2)))),
+       ), numEntries = 10, numEnq = 2, numComp = 6),
+-    ),
++    )
++    val vdotCandidates = baseIssueBlocks.flatMap(_.exuBlockParams).map { exu =>
++      val vecPorts = exu.wbPortConfigs.collect { case wb: VfWB => wb.port }
++      val v0Ports = exu.wbPortConfigs.collect { case wb: V0WB => wb.port }
++      require(vecPorts.size == 1 && v0Ports.size == 1, s"${exu.name} needs one VfWB and one V0WB")
++      VdotVfexPortPolicy.Candidate(exu.name, vecPorts.head, v0Ports.head)
++    }
++    val vdotNames = VdotVfexPortPolicy.select(vdotCandidates, vdotEnableVfex2)
++    val issueBlocks = baseIssueBlocks.map { block =>
++      block.copy(exuParams = block.allExuParams.map { exu =>
++        if (vdotNames(exu.name)) exu.copy(fuConfigs = exu.fuConfigs :+ VdotCfg) else exu
++      })
++    }
++    SchdBlockParams(issueBlocks,
+       numPregs = vfPreg.numEntries,
+       numDeqOutside = 0,
+       schdType = schdType,
+diff --git a/src/main/scala/xiangshan/backend/datapath/VdotVfexPortPolicy.scala b/src/main/scala/xiangshan/backend/datapath/VdotVfexPortPolicy.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..9eafe3c7e5336d9ae98ab05196b54cfdb0cf4af1
+--- /dev/null
++++ b/src/main/scala/xiangshan/backend/datapath/VdotVfexPortPolicy.scala
+@@ -0,0 +1,33 @@
++package xiangshan.backend.datapath
++
++private[xiangshan] object VdotVfexPortPolicy {
++  private val VfexName = "VFEX([0-9]+)".r
++
++  final case class Candidate(name: String, vecPort: Int, v0Port: Int) {
++    val number: Int = name match {
++      case VfexName(id) => id.toInt
++      case _ => throw new IllegalArgumentException(s"Invalid VFEX name: $name")
++    }
++    require(name == s"VFEX$number", s"Noncanonical VFEX name: $name")
++    require(vecPort >= 0 && v0Port >= 0, s"Invalid VDOT writeback ports on $name")
++  }
++
++  def representatives(candidates: Seq[Candidate]): Vector[Candidate] = {
++    require(candidates.map(_.number).distinct.size == candidates.size, "Repeated VFEX number")
++    candidates.sortBy(_.number).foldLeft(Vector.empty[Candidate]) { (selected, candidate) =>
++      // Keep the port namespaces separate; a conflict on either register file disqualifies this EXU.
++      if (selected.exists(x => x.vecPort == candidate.vecPort || x.v0Port == candidate.v0Port)) selected
++      else selected :+ candidate
++    }
++  }
++
++  def select(candidates: Seq[Candidate], enableVfex2: Boolean): Set[String] = {
++    val requested = if (enableVfex2) Set("VFEX0", "VFEX2") else Set("VFEX0")
++    val eligible = representatives(candidates).map(_.name).toSet
++    // Do not silently substitute another execution unit if a port mapping changes.
++    val unavailable = requested.diff(eligible)
++    require(unavailable.isEmpty,
++      s"VDOT lane is missing or conflicts with a lower-numbered VFEX: ${unavailable.toSeq.sorted.mkString(",")}")
++    requested
++  }
++}
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+index 5b1419eaac1169aff45ce807d32edf9438ee1bb8..b78fcc05ae92717cb448c700c87591544d3d10f0 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+@@ -27,7 +27,7 @@
+ import utils._
+ import xiangshan.ExceptionNO.{EX_II, breakPoint, illegalInstr, virtualInstr}
+ import xiangshan._
+-import xiangshan.backend.fu.FuType
++import xiangshan.backend.fu.{FuType, VDotOpType}
+ import xiangshan.backend.Bundles.{DecodedInst, DynInst, StaticInst}
+ import xiangshan.backend.decode.isa.PseudoInstructions
+ import xiangshan.backend.decode.isa.bitfield.{InstVType, OPCODE5Bit, XSInstBitFields}
+@@ -1040,7 +1040,11 @@
+   decodedInst.vpu.veew := inst.WIDTH
+   decodedInst.vpu.isReverse := needReverseInsts.map(_ === inst.ALL).reduce(_ || _)
+   decodedInst.vpu.isExt := vextInsts.map(_ === inst.ALL).reduce(_ || _)
+-  val isNarrow = narrowInsts.map(_ === inst.ALL).reduce(_ || _)
++  val isVdotVs = FuType.FuTypeOrR(decodedInst.fuType, FuType.vdot) &&
++    (decodedInst.fuOpType === VDotOpType.vsSingleOverwrite || decodedInst.fuOpType === VDotOpType.vsSingleAccumulate)
++  val isVdotWide = FuType.FuTypeOrR(decodedInst.fuType, FuType.vdot) &&
++    (decodedInst.fuOpType === VDotOpType.wideOverwrite || decodedInst.fuOpType === VDotOpType.wideAccumulate)
++  val isNarrow = narrowInsts.map(_ === inst.ALL).reduce(_ || _) || (isVdotWide && decodedInst.vpu.vsew =/= 0.U)
+   val isDstMask = maskDstInsts.map(_ === inst.ALL).reduce(_ || _)
+   val isOpMask = maskOpInsts.map(_ === inst.ALL).reduce(_ || _)
+   val isVload = FuType.isVLoad(decodedInst.fuType)
+@@ -1055,8 +1059,13 @@
+   decodedInst.vpu.isNarrow := isNarrow
+   decodedInst.vpu.isDstMask := isDstMask
+   decodedInst.vpu.isOpMask := isOpMask
+-  decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) || isNarrow || isVlx || isVma || isFof || vstartIsNotZero
+-  decodedInst.vpu.isWritePartVd := isWritePartVd || isVlm || isVle && emulIsFrac
++  val isVdot = FuType.FuTypeOrR(decodedInst.fuType, FuType.vdot)
++  val vdotUsesOldVd = isVdot && VDotOpType.usesAccumulator(decodedInst.fuOpType)
++  decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) ||
++    isNarrow || isVlx || isVma || vdotUsesOldVd || isVdotVs || isVdotWide || isFof || vstartIsNotZero
++  // Fractional LMUL leaves a physical-register tail even when VL equals VLMAX.
++  val vdotWritesPartVd = (isVdot && io.enq.vtype.vlmul(2)) || isVdotVs || isVdotWide
++  decodedInst.vpu.isWritePartVd := isWritePartVd || isVlm || (isVle && emulIsFrac) || vdotWritesPartVd
+   decodedInst.vpu.vstart := io.enq.vstart
+   decodedInst.vpu.isVleff := isFof && inst.NF === 0.U
+   decodedInst.vpu.specVill := io.enq.vtype.illegal
+@@ -1071,9 +1080,11 @@
+   decodedInst.srcType(4) := SrcType.vp // vconfig
+ 
+   val uopInfoGen = Module(new UopInfoGen)
+-  uopInfoGen.io.in.preInfo.isVecArith := inst.isVecArith
++  uopInfoGen.io.in.preInfo.isVecArith := inst.isVecArith || isVdot
+   uopInfoGen.io.in.preInfo.isVecMem := inst.isVecStore || inst.isVecLoad
+   uopInfoGen.io.in.preInfo.isAmoCAS := inst.isAMOCAS
++  uopInfoGen.io.in.preInfo.isVdotVs := isVdotVs
++  uopInfoGen.io.in.preInfo.isVdotWide := isVdotWide
+ 
+   uopInfoGen.io.in.preInfo.typeOfSplit := decodedInst.uopSplitType
+   uopInfoGen.io.in.preInfo.vsew := decodedInst.vpu.vsew
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
+index 41368bfa4ce41a78cfe1c185ab9acafb2dd3f44d..d1223773d3fda0b4fa4fb43cf0998cb7e6687784 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnitComp.scala
+@@ -27,7 +27,7 @@
+ import xiangshan.ExceptionNO.illegalInstr
+ import xiangshan._
+ import xiangshan.backend.fu.fpu.FPU
+-import xiangshan.backend.fu.FuType
++import xiangshan.backend.fu.{FuType, VDotOpType}
+ import freechips.rocketchip.rocket.Instructions._
+ import xiangshan.backend.Bundles.{DecodedInst, StaticInst}
+ import xiangshan.backend.decode.isa.bitfield.XSInstBitFields
+@@ -469,6 +469,18 @@
+       csBundle(0).fuOpType := Cat(Mux(src1IsImm, IF2VectorType.immDup2Vec(2, 0), IF2VectorType.iDup2Vec(2, 0)), vsewReg)
+       csBundle(0).vecWen := true.B
+       csBundle(0).vpu.isReverse := false.B
++      when(FuType.FuTypeOrR(latchedInst.fuType, FuType.vdot)) {
++        // VDOT reads v0, VL and old vd in the arithmetic uops. The broadcast writes a full temporary.
++        csBundle(0).srcType(3) := SrcType.no
++        csBundle(0).srcType(4) := SrcType.no
++        csBundle(0).vpu.isDependOldVd := false.B
++        csBundle(0).vpu.isWritePartVd := false.B
++        csBundle(0).vpu.vm := true.B
++        csBundle(0).vpu.vta := false.B
++        csBundle(0).vpu.vma := false.B
++        csBundle(0).vpu.specVta := false.B
++        csBundle(0).vpu.specVma := false.B
++      }
+       /*
+       LMUL
+        */
+@@ -1979,6 +1991,114 @@
+       }
+       csBundle.head.waitForward := isIxSegment
+       csBundle(numOfUop - 1.U).blockBackward := isIxSegment
++    }
++  }
++
++  // R3 reuses the existing reduction/narrowing split kinds and temporary RAT.
++  val isVdot = FuType.FuTypeOrR(latchedInst.fuType, FuType.vdot)
++  val isVdotVs = isVdot && (latchedInst.fuOpType === VDotOpType.vsSingleOverwrite ||
++    latchedInst.fuOpType === VDotOpType.vsSingleAccumulate)
++  val isVdotWide = isVdot && (latchedInst.fuOpType === VDotOpType.wideOverwrite ||
++    latchedInst.fuOpType === VDotOpType.wideAccumulate)
++
++  def vdotTemporary(index: Int, operation: UInt): Unit = {
++    csBundle(index).fuType := FuType.vdot.U
++    csBundle(index).fuOpType := operation
++    csBundle(index).srcType(2) := SrcType.no
++    csBundle(index).lsrc(2) := 0.U
++    csBundle(index).vpu.isDependOldVd := false.B
++    csBundle(index).vpu.isWritePartVd := false.B
++    csBundle(index).vpu.isNarrow := false.B
++  }
++
++  when (isVdotVs) {
++    when (lmul === 1.U) {
++      csBundle(0).lsrc(0) := src1
++      csBundle(0).lsrc(1) := src2
++      csBundle(0).lsrc(2) := dest
++      csBundle(0).ldest := dest
++      csBundle(0).uopIdx := 0.U
++    }
++    // Leaves capture every source/mask mapping before the only architectural
++    // write. Pair nodes reuse v32..v39 logical names with new physical names.
++    for (length <- Seq(2, 4, 8)) {
++      when (lmul === length.U) {
++        for (leaf <- 0 until length) {
++          vdotTemporary(leaf, VDotOpType.vsLeaf)
++          csBundle(leaf).srcType(0) := SrcType.vp
++          csBundle(leaf).srcType(1) := SrcType.vp
++          csBundle(leaf).lsrc(0) := src1 + leaf.U
++          csBundle(leaf).lsrc(1) := src2 + leaf.U
++          csBundle(leaf).ldest := (VECTOR_TMP_REG_LMUL + leaf).U
++          csBundle(leaf).uopIdx := leaf.U
++        }
++        var frontier: Seq[Int] = (0 until length).toSeq
++        var next = length
++        while (frontier.length > 2) {
++          for (pair <- frontier.grouped(2)) {
++            vdotTemporary(next, VDotOpType.vsNode)
++            csBundle(next).srcType(0) := SrcType.vp
++            csBundle(next).srcType(1) := SrcType.vp
++            csBundle(next).srcType(3) := SrcType.no
++            csBundle(next).lsrc(0) := (VECTOR_TMP_REG_LMUL + pair.head).U
++            csBundle(next).lsrc(1) := (VECTOR_TMP_REG_LMUL + pair.last).U
++            csBundle(next).ldest := (VECTOR_TMP_REG_LMUL + pair.head).U
++            csBundle(next).uopIdx := 0.U
++            next += 1
++          }
++          frontier = frontier.grouped(2).map(_.head).toSeq
++        }
++        require(next == 2 * length - 2)
++        csBundle(next).srcType(0) := SrcType.vp
++        csBundle(next).srcType(1) := SrcType.vp
++        csBundle(next).srcType(2) := SrcType.vp
++        csBundle(next).srcType(3) := SrcType.no
++        csBundle(next).lsrc(0) := (VECTOR_TMP_REG_LMUL + frontier.head).U
++        csBundle(next).lsrc(1) := (VECTOR_TMP_REG_LMUL + frontier.last).U
++        csBundle(next).lsrc(2) := dest
++        csBundle(next).ldest := dest
++        csBundle(next).uopIdx := 0.U
++        csBundle(next).fuOpType := Mux(latchedInst.fuOpType === VDotOpType.vsSingleAccumulate,
++          VDotOpType.vsFinalAccumulate, VDotOpType.vsFinalOverwrite)
++        csBundle(next).vpu.isDependOldVd := true.B
++        csBundle(next).vpu.isWritePartVd := true.B
++      }
++    }
++  }
++
++  when (isVdotWide) {
++    val hasBroadcast = typeOfSplit === UopSplitType.VEC_WXV
++    when (hasBroadcast) {
++      // A broadcast is unconditional and writes the full temporary register.
++      csBundle(0).srcType(3) := SrcType.no
++      csBundle(0).srcType(4) := SrcType.no
++      csBundle(0).vpu.isDependOldVd := false.B
++      csBundle(0).vpu.isWritePartVd := false.B
++      csBundle(0).vpu.isNarrow := false.B
++      csBundle(0).vpu.vm := true.B
++      csBundle(0).vpu.vta := false.B
++      csBundle(0).vpu.vma := false.B
++      csBundle(0).vpu.specVta := false.B
++      csBundle(0).vpu.specVma := false.B
++    }
++    // e8 consumes only the first eight wide elements in the even source slice.
++    when (vsewReg === 0.U) {
++      for (slice <- 0 until MAX_VLMUL / 2) {
++        val index = Mux(hasBroadcast, (slice + 1).U, slice.U)
++        csBundle(index).srcType(0) := SrcType.vp
++        csBundle(index).srcType(1) := SrcType.vp
++        csBundle(index).srcType(2) := SrcType.vp
++        csBundle(index).lsrc(0) := Mux(hasBroadcast, VECTOR_TMP_REG_LMUL.U, src1 + slice.U)
++        csBundle(index).lsrc(1) := src2 + (2 * slice).U
++        csBundle(index).lsrc(2) := dest + slice.U
++        csBundle(index).ldest := dest + slice.U
++        csBundle(index).uopIdx := slice.U
++        csBundle(index).fuType := FuType.vdot.U
++        csBundle(index).fuOpType := latchedInst.fuOpType
++        csBundle(index).vpu.isNarrow := false.B
++        csBundle(index).vpu.isDependOldVd := true.B
++        csBundle(index).vpu.isWritePartVd := true.B
++      }
+     }
+   }
+ 
+diff --git a/src/main/scala/xiangshan/backend/decode/UopInfoGen.scala b/src/main/scala/xiangshan/backend/decode/UopInfoGen.scala
+index aa1dc5de11db0b91fa67f46f20db5717c9498def..517cdbfdfd4044f3cc8d3cf9384389686afb68f7 100644
+--- a/src/main/scala/xiangshan/backend/decode/UopInfoGen.scala
++++ b/src/main/scala/xiangshan/backend/decode/UopInfoGen.scala
+@@ -195,7 +195,7 @@
+   val numOfUopVLoadStoreIndexed = indexedLSTable.out
+ 
+   //number of uop
+-  val numOfUop = MuxLookup(typeOfSplit, 1.U(log2Up(MaxUopSize + 1).W))(Seq(
++  val baseNumOfUop = MuxLookup(typeOfSplit, 1.U(log2Up(MaxUopSize + 1).W))(Seq(
+     UopSplitType.VSET -> 2.U,
+     UopSplitType.VEC_0XV -> 2.U,
+     UopSplitType.VEC_VVV -> lmul,
+@@ -241,6 +241,12 @@
+     UopSplitType.AMO_CAS_Q -> 4.U,
+   ))
+ 
++  // Native split kinds remain unchanged; only explicitly tagged R3 counts differ.
++  val vdotWideArith = Mux(vsew === 0.U, lmul, numOfUopWV)
++  val vdotWideUops = vdotWideArith +& (typeOfSplit === UopSplitType.VEC_WXV).asUInt
++  val numOfUop = Mux(io.in.preInfo.isVdotVs, (lmul << 1) - 1.U,
++    Mux(io.in.preInfo.isVdotWide, vdotWideUops, baseNumOfUop))
++
+   // number of writeback num
+   val numOfWB = Mux(UopSplitType.isAMOCAS(typeOfSplit), numOfUop >> 1, numOfUop)
+ 
+@@ -266,6 +272,8 @@
+   val isVecArith = Bool() // is vector arith or config instr
+   val isVecMem = Bool()
+   val isAmoCAS = Bool()
++  val isVdotVs = Bool()
++  val isVdotWide = Bool()
+   val typeOfSplit = UopSplitType()
+   val vsew = VSew()          //2 bit
+   val vlmul = VLmul()
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index 37641910797878b26e51a7e79cea383eccf89881..1d3ee9df1d16834f17735b8a47d73ef9e4ad76c0 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -8,7 +8,7 @@
+ import freechips.rocketchip.rocket.Instructions._
+ import utils._
+ import xiangshan.ExceptionNO.illegalInstr
+-import xiangshan.backend.fu.FuType
++import xiangshan.backend.fu.{FuType, VDotOpType}
+ import xiangshan._
+ import yunsuan.{VfpuType, VipuType, VimacType, VpermType, VialuFixType, VfaluType, VfmaType, VfdivType, VfcvtType, VidivType}
+ import xiangshan.backend.decode.Zvbb._
+@@ -185,6 +185,39 @@
+ }
+ 
+ object VecDecoder extends DecodeConstants {
++  private val VDOT_OVERWRITE = BitPat("b101100???????????010?????0001011")
++  private val VDOT_ACCUMULATE = BitPat("b101101???????????010?????0001011")
++  private val VDOT_OVERWRITE_VX = BitPat("b101100???????????100?????0001011")
++  private val VDOT_ACCUMULATE_VX = BitPat("b101101???????????100?????0001011")
++  private val VDOT_OVERWRITE_VI = BitPat("b101100???????????011?????0001011")
++  private val VDOT_ACCUMULATE_VI = BitPat("b101101???????????011?????0001011")
++
++  private val VDOT_OVERWRITE_VS = BitPat("b101100???????????000?????0001011")
++  private val VDOT_ACCUMULATE_VS = BitPat("b101101???????????000?????0001011")
++  private val VDOT_OVERWRITE_WV = BitPat("b101100???????????001?????0001011")
++  private val VDOT_ACCUMULATE_WV = BitPat("b101101???????????001?????0001011")
++  private val VDOT_OVERWRITE_WX = BitPat("b101100???????????101?????0001011")
++  private val VDOT_ACCUMULATE_WX = BitPat("b101101???????????101?????0001011")
++  private val VDOT_OVERWRITE_WI = BitPat("b101100???????????110?????0001011")
++  private val VDOT_ACCUMULATE_WI = BitPat("b101101???????????110?????0001011")
++
++  private val vdot: Array[(BitPat, XSDecodeBase)] = Array(
++    VDOT_OVERWRITE_VS -> OPMVV(T, FuType.vdot, VDotOpType.vsSingleOverwrite, F, T, F, UopSplitType.VEC_VRED),
++    VDOT_ACCUMULATE_VS -> OPMVV(T, FuType.vdot, VDotOpType.vsSingleAccumulate, F, T, F, UopSplitType.VEC_VRED),
++    VDOT_OVERWRITE_WV -> OPMVV(T, FuType.vdot, VDotOpType.wideOverwrite, F, T, F, UopSplitType.VEC_WVV),
++    VDOT_ACCUMULATE_WV -> OPMVV(T, FuType.vdot, VDotOpType.wideAccumulate, F, T, F, UopSplitType.VEC_WVV),
++    VDOT_OVERWRITE_WX -> OPIVX(FuType.vdot, VDotOpType.wideOverwrite, T, F, F, UopSplitType.VEC_WXV),
++    VDOT_ACCUMULATE_WX -> OPIVX(FuType.vdot, VDotOpType.wideAccumulate, T, F, F, UopSplitType.VEC_WXV),
++    VDOT_OVERWRITE_WI -> OPIVI(FuType.vdot, VDotOpType.wideOverwrite, T, F, F, uopSplitType = UopSplitType.VEC_WXV),
++    VDOT_ACCUMULATE_WI -> OPIVI(FuType.vdot, VDotOpType.wideAccumulate, T, F, F, uopSplitType = UopSplitType.VEC_WXV),
++    VDOT_OVERWRITE  -> OPMVV(T, FuType.vdot, VDotOpType.overwrite, F, T, F, UopSplitType.VEC_VVV),
++    VDOT_ACCUMULATE -> OPMVV(T, FuType.vdot, VDotOpType.accumulate, F, T, F, UopSplitType.VEC_VVV),
++    VDOT_OVERWRITE_VX -> OPIVX(FuType.vdot, VDotOpType.overwrite, T, F, F),
++    VDOT_ACCUMULATE_VX -> OPIVX(FuType.vdot, VDotOpType.accumulate, T, F, F),
++    VDOT_OVERWRITE_VI -> OPIVI(FuType.vdot, VDotOpType.overwrite, T, F, F),
++    VDOT_ACCUMULATE_VI -> OPIVI(FuType.vdot, VDotOpType.accumulate, T, F, F),
++  )
++
+   val opivv: Array[(BitPat, XSDecodeBase)] = Array(
+     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),
+     VSUB_VV         -> OPIVV(FuType.vialuF, VialuFixType.vsub_vv, T, F, F),
+@@ -820,5 +853,5 @@
+   )
+ 
+   override val decodeArray: Array[(BitPat, XSDecodeBase)] = vset ++
+-    opivv ++ opivx ++ opivi ++ opmvv ++ opmvx ++ opfvv ++ opfvf ++ opfff ++ vls
+-}
++    vdot ++ opivv ++ opivx ++ opivi ++ opmvv ++ opmvx ++ opfvv ++ opfvf ++ opfff ++ vls
++}
+diff --git a/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala b/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
+index b885c6876030276eca49dacc6ef3e9a346028f7f..df48552f85d952daa4539d46da8d5fc82fbd6f3a 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala
+@@ -9,7 +9,7 @@
+ import utils._
+ import xiangshan._
+ import xiangshan.backend.Bundles.{DecodedInst, DynInst, StaticInst}
+-import xiangshan.backend.fu.FuType
++import xiangshan.backend.fu.{FuType, VDotOpType}
+ import xiangshan.backend.fu.vector.Bundles._
+ import xiangshan.backend.decode.isa.bitfield.{InstVType, XSInstBitFields, OPCODE7Bit}
+ import xiangshan.backend.decode.Zvbb._
+@@ -53,6 +53,12 @@
+   private val isVArithMem = FuType.isVArithMem(io.decodedInst.fuType)
+   private val isVArith = FuType.isVArith(io.decodedInst.fuType)
+   private val isVset = FuType.isVset(io.decodedInst.fuType)
++
++  private val isVdot = FuType.FuTypeOrR(io.decodedInst.fuType, FuType.vdot)
++  private val isVdotVs = isVdot &&
++    (io.decodedInst.fuOpType === VDotOpType.vsSingleOverwrite || io.decodedInst.fuOpType === VDotOpType.vsSingleAccumulate)
++  private val isVdotWide = isVdot &&
++    (io.decodedInst.fuOpType === VDotOpType.wideOverwrite || io.decodedInst.fuOpType === VDotOpType.wideAccumulate)
+ 
+   private val SEW = io.vtype.vsew(1, 0)
+   private val LMUL = Cat(~io.vtype.vlmul(2), io.vtype.vlmul(1, 0))
+@@ -190,7 +196,7 @@
+                                  intExt4 && SEW <= 1.U ||
+                                  intExt8 && SEW <= 2.U
+ 
+-  private val wnEewIllegal = (vdWideningInst || narrowingInst || redWideningInst) && SEW === 3.U
++  private val wnEewIllegal = (vdWideningInst || narrowingInst || redWideningInst || isVdotWide) && SEW === 3.U
+ 
+   private val eewIllegal = fpEewIllegal || intExtEewIllegal || wnEewIllegal
+ 
+@@ -201,7 +207,7 @@
+                                   intExt4 && LMUL <= 2.U ||
+                                   intExt8 && LMUL <= 3.U
+ 
+-  private val wnEmulIllegal = (vdWideningInst || narrowingInst) && LMUL === 7.U
++  private val wnEmulIllegal = (vdWideningInst || narrowingInst || isVdotWide) && LMUL === 7.U
+ 
+   private val gather16EmulIllegal = vrgather16 && (LMUL < SEW || LMUL > SEW +& 6.U)
+ 
+@@ -224,7 +230,7 @@
+ 
+   private val vs2IsMask = maskArithmeticInst || maskIndexInst
+   private val vs2IsSingleElem = vmvSingleInst
+-  private val vs2EewSel = Cat(lsIndexInst, (vs2WideningInst || narrowingInst || redWideningInst), intExt2, intExt4, intExt8)
++  private val vs2EewSel = Cat(lsIndexInst, (vs2WideningInst || narrowingInst || redWideningInst || isVdotWide), intExt2, intExt4, intExt8)
+   private val vs2Eew = LookupTreeDefault(vs2EewSel, SEW, List(
+     "b10000".U  -> inst.WIDTH(1, 0),
+     "b01000".U  -> (SEW + 1.U),
+@@ -232,7 +238,7 @@
+     "b00010".U  -> (SEW - 2.U),
+     "b00001".U  -> (SEW - 3.U)
+   ))
+-  private val vs2EmulSel = Cat((vs2IsMask || vs2IsSingleElem), (vs2WideningInst || narrowingInst), vmvWholeInst, (intExtInst || lsIndexInst))
++  private val vs2EmulSel = Cat((vs2IsMask || vs2IsSingleElem), (vs2WideningInst || narrowingInst || isVdotWide), vmvWholeInst, (intExtInst || lsIndexInst))
+   private val vs2Emul = LookupTreeDefault(vs2EmulSel, LMUL, List(
+     "b1000".U  -> "b100".U,
+     "b0100".U  -> (LMUL + 1.U),
+@@ -242,7 +248,7 @@
+   private val vs2NotAlign = SrcType.isVp(io.decodedInst.srcType(1)) && RegNumNotAlign(inst.VS2, vs2Emul)
+ 
+   private val vdIsMask = lsMaskInst || acsbInst || cmpInst || maskArithmeticInst
+-  private val vdIsSingleElem = redInst || redWideningInst || vmvSingleInst
++  private val vdIsSingleElem = redInst || redWideningInst || vmvSingleInst || isVdotVs
+   private val vdEew = Mux(lsStrideInst, inst.WIDTH(1, 0), Mux(vdWideningInst || redWideningInst, SEW + 1.U, SEW))
+   private val vdEmulSel = Cat((vdIsMask || vdIsSingleElem), vdWideningInst, vmvWholeInst, lsWholeInst, lsStrideInst)
+   private val vdEmul = LookupTreeDefault(vdEmulSel, LMUL, List(
+@@ -289,7 +295,14 @@
+   private val vs2AllowOverlap = (vs2Constraint1 || vs2Constraint2 || vs2Constraint3 || vdIsSingleElem) && !notAllowOverlapInst
+   private val vs2vdOverlap = (SrcType.isVp(io.decodedInst.srcType(1)) && io.decodedInst.vecWen) && !vs2vdRegNotOverlap && !vs2AllowOverlap
+ 
+-  private val regOverlapIllegal = v0Overlap || vs1vdOverlap || vs2vdOverlap
++  // Mixed-EEW explicit WV sources cannot share a physical register, even
++  // at fractional EMUL. Old-vd merge and AC dependencies are exempt.
++  private val vdotMixedSourceOverlap = isVdotWide && SrcType.isVp(io.decodedInst.srcType(0)) &&
++    !(vs1RegHi < vs2RegLo || vs2RegHi < vs1RegLo)
++  // Fractional narrowing may update the low part of the same physical source.
++  private val vdotLowNarrowOverlap = isVdotWide && vdRegLo === vs2RegLo && vdRegHi <= vs2RegHi
++  private val regOverlapIllegal = v0Overlap || vs1vdOverlap ||
++    (vs2vdOverlap && !vdotLowNarrowOverlap) || vdotMixedSourceOverlap
+ 
+   io.illegalInst := instIllegal || villIllegal || eewIllegal || emulIllegal || regNumIllegal || regOverlapIllegal || vstartIllegal
+   dontTouch(instIllegal)
+diff --git a/src/main/scala/xiangshan/backend/fu/FuConfig.scala b/src/main/scala/xiangshan/backend/fu/FuConfig.scala
+index 235ca4f4aecabc766c707321ab4f9bbdb06a1dcf..47ec07db226be3595ce1d7c3af2e8df6893a5e24 100644
+--- a/src/main/scala/xiangshan/backend/fu/FuConfig.scala
++++ b/src/main/scala/xiangshan/backend/fu/FuConfig.scala
+@@ -161,7 +161,7 @@
+ 
+   def needVecCtrl: Boolean = {
+     import FuType._
+-    Seq(vipu, vialuF, vimac, vidiv, vfpu, vppu, vfalu, vfma, vfdiv, vfcvt, vldu, vstu).contains(fuType)
++    Seq(vipu, vialuF, vimac, vidiv, vdot, vfpu, vppu, vfalu, vfma, vfdiv, vfcvt, vldu, vstu).contains(fuType)
+   }
+ 
+   def needCriticalErrors: Boolean = Seq(FuType.csr).contains(fuType)
+@@ -182,7 +182,7 @@
+                             fuType == FuType.vppu || fuType == FuType.vipu ||
+                             fuType == FuType.vfalu || fuType == FuType.vfma ||
+                             fuType == FuType.vfdiv || fuType == FuType.vfcvt ||
+-                            fuType == FuType.vidiv
++                            fuType == FuType.vidiv || fuType == FuType.vdot
+ 
+   def isVecMem: Boolean = fuType == FuType.vldu || fuType == FuType.vstu ||
+                           fuType == FuType.vsegldu || fuType == FuType.vsegstu
+@@ -563,6 +563,23 @@
+     exceptionOut = Seq(illegalInstr),
+   )
+ 
++  val VdotCfg = FuConfig (
++    name = "vdot",
++    fuType = FuType.vdot,
++    fuGen = (p: Parameters, cfg: FuConfig) => Module(new VDotU(cfg)(p).suggestName("Vdot")),
++    srcData = Seq(
++      Seq(VecData(), VecData(), VecData(), V0Data(), VlData()), // vs1, vs2, vd_old, v0, vtype&vl
++    ),
++    piped = true,
++    writeVecRf = true,
++    writeV0Rf = true,
++    latency = CertainLatency(2),
++    vconfigWakeUp = true,
++    maskWakeUp = true,
++    destDataBits = VialuCfg.destDataBits,
++    exceptionOut = Seq(illegalInstr),
++  )
++
+   val VidivCfg = FuConfig (
+     name = "vidiv",
+     fuType = FuType.vidiv,
+@@ -838,13 +855,13 @@
+ 
+   def allConfigs = Seq(
+     JmpCfg, BrhCfg, I2fCfg, I2vCfg, F2vCfg, CsrCfg, AluCfg, MulCfg, DivCfg, FenceCfg, BkuCfg, VSetRvfWvfCfg, VSetRiWvfCfg, VSetRiWiCfg,
+-    LduCfg, StaCfg, StdCfg, MouCfg, MoudCfg, VialuCfg, VipuCfg, VlduCfg, VstuCfg, VseglduSeg, VsegstuCfg,
++    LduCfg, StaCfg, StdCfg, MouCfg, MoudCfg, VialuCfg, VdotCfg, VipuCfg, VlduCfg, VstuCfg, VseglduSeg, VsegstuCfg,
+     FaluCfg, FmacCfg, FcvtCfg, FdivCfg,
+     VfaluCfg, VfmaCfg, VfcvtCfg, HyldaCfg, HystaCfg
+   )
+ 
+   def VecArithFuConfigs = Seq(
+-    VialuCfg, VimacCfg, VppuCfg, VipuCfg, VfaluCfg, VfmaCfg, VfcvtCfg
++    VialuCfg, VimacCfg, VppuCfg, VipuCfg, VfaluCfg, VfmaCfg, VfcvtCfg, VdotCfg
+   )
+ }
+ 
+diff --git a/src/main/scala/xiangshan/backend/fu/FuType.scala b/src/main/scala/xiangshan/backend/fu/FuType.scala
+index 5172900babe0677e778e1834569fb7dd939672ca..ff56046995d720e14342298e3b3108607d54b796 100644
+--- a/src/main/scala/xiangshan/backend/fu/FuType.scala
++++ b/src/main/scala/xiangshan/backend/fu/FuType.scala
+@@ -61,6 +61,7 @@
+   val vfma = addType(name = "vfma")
+   val vfdiv = addType(name = "vfdiv")
+   val vfcvt = addType(name = "vfcvt")
++  val vdot = addType(name = "vdot")
+   val vsetiwi = addType(name = "vsetiwi") // vset read rs write rd
+   val vsetiwf = addType(name = "vsetiwf") // vset read rs write vconfig
+   val vsetfwf = addType(name = "vsetfwf") // vset read old vl write vconfig
+@@ -124,7 +125,7 @@
+   }
+   val fpArithAll = Seq(falu, fcvt, fmac, fDivSqrt, f2v)
+   val scalaMemAll = Seq(ldu, stu, mou)
+-  val vecOPI = Seq(vipu, vialuF, vppu, vimac, vidiv)
++  val vecOPI = Seq(vipu, vialuF, vppu, vimac, vidiv, vdot)
+   val vecOPF = Seq(vfpu, vfalu, vfma, vfdiv, vfcvt)
+   val vecVSET = Seq(vsetiwi, vsetiwf, vsetfwf)
+   val vecArith = vecOPI ++ vecOPF
+@@ -260,7 +261,8 @@
+     vfalu -> "vfalu",
+     vfma -> "vfma",
+     vfdiv -> "vfdiv",
+-    vfcvt -> "vfcvt"
++    vfcvt -> "vfcvt",
++    vdot -> "vdot"
+   )
+ }
+ 
+diff --git a/src/main/scala/xiangshan/backend/fu/VDotOpType.scala b/src/main/scala/xiangshan/backend/fu/VDotOpType.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..36a69e6ba21954be051f7aa1102c16b41e2f44be
+--- /dev/null
++++ b/src/main/scala/xiangshan/backend/fu/VDotOpType.scala
+@@ -0,0 +1,28 @@
++package xiangshan.backend.fu
++
++import chisel3._
++
++object VDotOpType {
++  // Keep the published same-width operations binary compatible.
++  val legacy = 0.U(8.W)
++  val overwrite = 1.U(8.W)
++  val accumulate = 2.U(8.W)
++  val vsSingleOverwrite = 3.U(8.W)
++  val vsSingleAccumulate = 4.U(8.W)
++  val vsLeaf = 5.U(8.W)
++  val vsNode = 6.U(8.W)
++  val vsFinalOverwrite = 7.U(8.W)
++  val vsFinalAccumulate = 8.U(8.W)
++  val wideOverwrite = 9.U(8.W)
++  val wideAccumulate = 10.U(8.W)
++
++  def usesAccumulator(op: UInt): Bool =
++    op === accumulate || op === vsSingleAccumulate ||
++      op === vsFinalAccumulate || op === wideAccumulate
++
++  def isVsSingle(op: UInt): Bool = op === vsSingleOverwrite || op === vsSingleAccumulate
++  def isVsFinal(op: UInt): Bool = op === vsFinalOverwrite || op === vsFinalAccumulate
++  def isVs(op: UInt): Bool = isVsSingle(op) || op === vsLeaf || op === vsNode || isVsFinal(op)
++  def isWide(op: UInt): Bool = op === wideOverwrite || op === wideAccumulate
++  def isLegal(op: UInt): Bool = op >= overwrite && op <= wideAccumulate
++}
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VDotU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VDotU.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..426cc88aa1ec1ed90e4d4a8dcd61864292b9d4e1
+--- /dev/null
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VDotU.scala
+@@ -0,0 +1,221 @@
++package xiangshan.backend.fu.wrapper
++
++import org.chipsalliance.cde.config.Parameters
++import chisel3._
++import chisel3.util._
++import xiangshan.ExceptionNO
++import xiangshan.backend.fu.{FuConfig, VDotOpType}
++import xiangshan.backend.fu.vector.Bundles.VSew
++import xiangshan.backend.fu.vector.{Mgu, VecPipedFuncUnit}
++
++/** Shared byte products and result-field accumulation for the configured group layout. */
++private[wrapper] class VDotDatapath(dataWidth: Int) extends Module {
++  private val byteWidth = 8
++  private val halfwordWidth = 16
++  private val blockWidth = 64
++  private val reductionGroupBytes = 16
++  require(dataWidth > 0 && dataWidth % blockWidth == 0,
++    "VDOT execution data must contain complete 64-bit blocks")
++
++  val io = IO(new Bundle {
++    val vs1 = Input(UInt(dataWidth.W))
++    val vs2 = Input(UInt(dataWidth.W))
++    val oldVd = Input(UInt(dataWidth.W))
++    val byteActive = Input(UInt((dataWidth / byteWidth).W))
++    val sew = Input(UInt(2.W))
++    val accumulate = Input(Bool())
++    val wide = Input(Bool())
++    val highHalf = Input(Bool())
++    val result = Output(UInt(dataWidth.W))
++    val reduction = Output(UInt(64.W))
++  })
++
++  // Wide sources reuse the same multiplier bank. Repeat each narrow coefficient
++  // element in both halves of its wide element, after selecting the narrow half.
++  private val coefficientHalf = Mux(io.highHalf, io.vs1 >> (dataWidth / 2), io.vs1)
++  private val wideCoefficient = VecInit(Seq.tabulate(dataWidth / byteWidth) { index =>
++    val byte8 = io.vs1((index / 2 + 1) * 8 - 1, index / 2 * 8)
++    val index16 = index / 4 * 2 + index % 2
++    val index32 = index / 8 * 4 + index % 4
++    MuxLookup(io.sew, byte8)(Seq(
++      VSew.e16 -> coefficientHalf(index16 * 8 + 7, index16 * 8),
++      VSew.e32 -> coefficientHalf(index32 * 8 + 7, index32 * 8),
++    ))
++  }).asUInt
++  private val coefficient = Mux(io.wide, wideCoefficient, io.vs1)
++  private val byteProducts = Seq.tabulate(dataWidth / byteWidth) { index =>
++    val lo = index * byteWidth
++    val hi = lo + byteWidth - 1
++    val product = coefficient(hi, lo).asSInt * io.vs2(hi, lo).asSInt
++    Mux(io.byteActive(index), product, 0.S(product.getWidth.W))
++  }
++
++  private def sumPairs(values: Seq[SInt]): Seq[SInt] = {
++    values.grouped(2).map(pair => pair(0) +& pair(1)).toSeq
++  }
++  private def sumTree(values: Seq[SInt]): SInt = {
++    if (values.size == 1) values.head else sumTree(sumPairs(values))
++  }
++
++  private val dot2 = sumPairs(byteProducts)
++  private val dot4 = sumPairs(dot2)
++  private val dot8 = sumPairs(dot4)
++
++  private def pack(sums: Seq[SInt], laneWidth: Int): UInt = {
++    VecInit(sums.map(dot => dot.pad(laneWidth).asUInt(laneWidth - 1, 0))).asUInt
++  }
++
++  private def reductionFields(value: Int => UInt): UInt = {
++    val groups = (dataWidth / byteWidth + reductionGroupBytes - 1) / reductionGroupBytes
++    Cat(Seq.tabulate(groups) { group =>
++      val groupBits = math.min(reductionGroupBytes * byteWidth, dataWidth - group * reductionGroupBytes * byteWidth)
++      value(group).pad(groupBits)
++    }.reverse)
++  }
++
++  private val reductionDot = reductionFields(group => dot8(group * 2).pad(32).asUInt)
++  private val normalDot = MuxLookup(io.sew, 0.U(dataWidth.W))(Seq(
++    VSew.e8 -> reductionDot,
++    VSew.e16 -> pack(dot2, 16),
++    VSew.e32 -> pack(dot4, 32),
++    VSew.e64 -> pack(dot8, 64),
++  ))
++  private val wideReduction = reductionFields { group =>
++    sumTree(byteProducts.slice(group * 16, math.min(group * 16 + 16, byteProducts.size))).pad(32).asUInt
++  }
++  private val wideDot = MuxLookup(io.sew, 0.U(dataWidth.W))(Seq(
++    VSew.e8 -> wideReduction,
++    VSew.e16 -> pack(dot4, 16).pad(dataWidth),
++    VSew.e32 -> pack(dot8, 32).pad(dataWidth),
++  ))
++  private val dot = Mux(io.wide, wideDot, normalDot)
++
++  // VS sums full precision products before any e16 or fractional-e8 truncation.
++  private val reductionProducts = byteProducts.zipWithIndex.map { case (product, index) =>
++    if (index % 16 < 8) product else Mux(io.sew === VSew.e8, 0.S(product.getWidth.W), product)
++  }
++  io.reduction := sumTree(reductionProducts).pad(64).asUInt
++
++  // Each separator either propagates carry within a result field or absorbs it
++  // at a field boundary. Groups use 16, 32, or 64-bit accumulation fields.
++  private val partsPerBlock = blockWidth / halfwordWidth
++  private val accumulated = VecInit(Seq.tabulate(dataWidth / blockWidth) { block =>
++    val dotParts = Seq.tabulate(partsPerBlock) { part =>
++      val lo = (block * partsPerBlock + part) * halfwordWidth
++      val carryAcross = part match {
++        case 0 | 2 => io.sew =/= VSew.e16
++        case 1 => io.sew === VSew.e64
++        case _ => false.B
++      }
++      Cat(carryAcross, dot(lo + halfwordWidth - 1, lo))
++    }
++    val oldParts = Seq.tabulate(partsPerBlock) { part =>
++      val lo = (block * partsPerBlock + part) * halfwordWidth
++      Cat(false.B, io.oldVd(lo + halfwordWidth - 1, lo))
++    }
++    val sum = VecInit(dotParts).asUInt + VecInit(oldParts).asUInt
++    VecInit(Seq.tabulate(partsPerBlock) { part =>
++      val lo = part * (halfwordWidth + 1)
++      sum(lo + halfwordWidth - 1, lo)
++    }).asUInt
++  }).asUInt
++
++  private val result = Mux(io.accumulate, accumulated, dot)
++  private val reductionResult = reductionFields { group =>
++    val lo = group * reductionGroupBytes * byteWidth
++    result(lo + 31, lo)
++  }
++  // Padding bytes are written as zero even when the result field accumulates old vd.
++  io.result := Mux(io.sew === VSew.e8, reductionResult, result)
++}
++
++class VDotU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg) {
++  private val dataWidth = cfg.destDataBits
++  private val bytesPerSlice = dataWidth / 8
++  private val groupElements = 16
++  require(dataWidth <= outData.src(0).getWidth && dataWidth <= outOldVd.getWidth,
++    "VDOT execution data must fit the vector source ports")
++
++  private val op = outCtrl.fuOpType
++  private val sew = outVecCtrl.vsew
++  private val isWide = VDotOpType.isWide(op)
++  private val isVsSingle = VDotOpType.isVsSingle(op)
++  private val isVsInternal = op === VDotOpType.vsLeaf || op === VDotOpType.vsNode
++  private val isVsPair = op === VDotOpType.vsNode || VDotOpType.isVsFinal(op)
++  private val accumulate = VDotOpType.usesAccumulator(op)
++  private val wideHalf = isWide && sew =/= VSew.e8
++  private val highHalf = wideHalf && outVecCtrl.vuopIdx(0)
++  private val wideConfigLegal = sew =/= VSew.e64 && outVlmul =/= 3.U &&
++    outVlmul =/= 4.U && !(sew === VSew.e16 && outVlmul === 5.U) &&
++    !(sew === VSew.e32 && (outVlmul === 5.U || outVlmul === 6.U))
++  private val legal = !outVecCtrl.vill && VDotOpType.isLegal(op) && outVstart === 0.U &&
++    (!isWide || wideConfigLegal)
++
++  private val byteActive = VecInit(Seq.tabulate(bytesPerSlice) { byte =>
++    val globalByte = (outVecCtrl.vuopIdx(2, 0) << log2Ceil(bytesPerSlice)) + byte.U
++    val wideByte = Mux(wideHalf, globalByte >> 1,
++      (outVecCtrl.vuopIdx(2, 0) << log2Ceil(bytesPerSlice)) + (byte / 2).U)
++    val element = Mux(isWide, wideByte, globalByte) >> sew
++    element < outVl && outSrcMask(element)
++  }).asUInt
++
++  private val datapath = Module(new VDotDatapath(dataWidth))
++  datapath.io.vs1 := outData.src(0)
++  datapath.io.vs2 := outData.src(1)
++  datapath.io.oldVd := Mux(highHalf, outOldVd >> (dataWidth / 2), outOldVd)
++  datapath.io.byteActive := byteActive
++  datapath.io.sew := sew
++  datapath.io.accumulate := accumulate
++  datapath.io.wide := isWide
++  datapath.io.highHalf := highHalf
++
++  // The final tree node consumes both last partials, giving 2*N-1 uops total.
++  private val pairSum = outData.src(0)(63, 0) + outData.src(1)(63, 0)
++  private val partial = Mux(isVsPair, pairSum, datapath.io.reduction)
++  private val scalarSum = partial + Mux(accumulate, outOldVd(63, 0), 0.U(64.W))
++  private val scalar = Mux(sew === VSew.e64, scalarSum, scalarSum(31, 0).pad(64))
++  private val scalarData = scalar.pad(dataWidth)
++  private val isVsArchitectural = isVsSingle || VDotOpType.isVsFinal(op)
++  private val narrowed = datapath.io.result(dataWidth / 2 - 1, 0)
++  private val halfData = Mux(highHalf,
++    Cat(narrowed, outOldVd(dataWidth / 2 - 1, 0)),
++    Cat(outOldVd(dataWidth - 1, dataWidth / 2), narrowed))
++
++  // Fold source predicates over the payload, then expand each predicate over
++  // the complete destination group. MGU still owns every destination byte.
++  private val groupPredicates = Seq.tabulate(VLEN / groupElements) { group =>
++    VecInit(Seq.tabulate(8) { item =>
++      val element = group * groupElements + item
++      element.U < outVl && outSrcMask(element)
++    }).asUInt.orR
++  }
++  private val groupMask = VecInit(Seq.tabulate(VLEN) { element =>
++    groupPredicates(element / groupElements)
++  }).asUInt
++  private val elementsPerRegister = (VLEN / 8).U >> sew
++  private val vlmax = Mux(outVlmul(2), elementsPerRegister >> (-outVlmul), elementsPerRegister << outVlmul)
++  private val roundedVl = ((outVl +& (groupElements - 1).U) >> log2Ceil(groupElements)) << log2Ceil(groupElements)
++  private val groupVl = Mux(roundedVl < vlmax, roundedVl, vlmax)
++
++  private val mgu = Module(new Mgu(dataWidth))
++  mgu.io.in.vd := Mux(isVsArchitectural, scalarData, Mux(wideHalf, halfData, datapath.io.result))
++  mgu.io.in.oldVd := outOldVd
++  mgu.io.in.mask := Mux(isVsArchitectural, allMaskTrue, Mux(sew === VSew.e8, groupMask, outSrcMask))
++  mgu.io.in.info.ta := outVecCtrl.vta
++  mgu.io.in.info.ma := outVecCtrl.vma && !isVsArchitectural
++  mgu.io.in.info.vl := Mux(isVsArchitectural, 1.U, Mux(sew === VSew.e8, groupVl, outVl))
++  mgu.io.in.info.vstart := outVstart
++  private val mergeSew = Mux(isVsArchitectural && sew =/= VSew.e64, VSew.e32, sew)
++  mgu.io.in.info.eew := mergeSew
++  mgu.io.in.info.vsew := mergeSew
++  mgu.io.in.info.vlmul := Mux(isVsArchitectural, 0.U, outVlmul)
++  mgu.io.in.info.valid := validVec.last && legal && !isVsInternal
++  mgu.io.in.info.vdIdx := Mux(isVsArchitectural, 0.U, outVecCtrl.vuopIdx(2, 0))
++  mgu.io.in.info.narrow := wideHalf
++  mgu.io.in.info.dstMask := false.B
++  mgu.io.in.isIndexedVls := false.B
++
++  io.out.bits.res.data := Mux(legal && (isVsInternal || outVl =/= 0.U),
++    Mux(isVsInternal, scalarData, mgu.io.out.vd), outOldVd)
++  io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := validVec.last && !legal
++}
+diff --git a/src/test/scala/xiangshan/backend/fu/wrapper/VDotAltConfigTest.scala b/src/test/scala/xiangshan/backend/fu/wrapper/VDotAltConfigTest.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..35e25d9958d0c468b96442a1c0016fadfb7a75af
+--- /dev/null
++++ b/src/test/scala/xiangshan/backend/fu/wrapper/VDotAltConfigTest.scala
+@@ -0,0 +1,344 @@
++package xiangshan.backend.fu.wrapper
++
++import chisel3._
++import chiseltest._
++import freechips.rocketchip.diplomacy.LazyModule
++import org.chipsalliance.cde.config.Parameters
++import scala.util.Random
++import top.{ArgParser, MinimalSimConfig}
++import xiangshan.{ExceptionNO, SrcType, XSTester, XSCoreParamsKey, XSTileKey}
++import xiangshan.backend.decode.{DecodeUnit, VecExceptionGen}
++import xiangshan.backend.exu.{ExeUnit, ExeUnitImp}
++import xiangshan.backend.fu.{CertainLatency, FuConfig, FuType, VDotOpType}
++
++private class VDotFullDecodeHarness(implicit p: Parameters) extends Module {
++  val io = IO(new Bundle {
++    val instruction = Input(UInt(32.W))
++    val sew = Input(UInt(2.W))
++    val lmul = Input(UInt(3.W))
++    val vstart = Input(UInt(8.W))
++    val isVdot = Output(Bool())
++    val mode = Output(UInt(8.W))
++    val readsOldVd = Output(Bool())
++    val dependsOnOldVd = Output(Bool())
++    val writesPartOfVd = Output(Bool())
++    val microOps = Output(UInt(8.W))
++    val illegal = Output(Bool())
++  })
++  val decode = Module(new DecodeUnit)
++  decode.io.enq := 0.U.asTypeOf(decode.io.enq)
++  decode.io.enq.ctrlFlow.instr := io.instruction
++  decode.io.enq.vtype.vsew := io.sew
++  decode.io.enq.vtype.vlmul := io.lmul
++  decode.io.enq.vtype.vma := false.B
++  decode.io.enq.vtype.vta := false.B
++  decode.io.enq.vstart := io.vstart
++  decode.io.csrCtrl := 0.U.asTypeOf(decode.io.csrCtrl)
++  decode.io.fromCSR := 0.U.asTypeOf(decode.io.fromCSR)
++  val decoded = decode.io.deq.decodedInst
++  val exceptions = Module(new VecExceptionGen)
++  exceptions.io.inst := decoded.instr
++  exceptions.io.decodedInst := decoded
++  exceptions.io.vtype := decoded.vpu.vtype
++  exceptions.io.vstart := decoded.vpu.vstart
++  io.isVdot := FuType.FuTypeOrR(decoded.fuType, FuType.vdot)
++  io.mode := decoded.fuOpType
++  io.readsOldVd := SrcType.isVp(decoded.srcType(2))
++  io.dependsOnOldVd := decoded.vpu.isDependOldVd
++  io.writesPartOfVd := decoded.vpu.isWritePartVd
++  io.microOps := decode.io.deq.uopInfo.numOfUop
++  io.illegal := decoded.exceptionVec(ExceptionNO.illegalInstr) || exceptions.io.illegalInst
++}
++
++class VDotAltConfigTest extends XSTester {
++  private val cfg = FuConfig.VdotCfg
++  private val width = cfg.destDataBits
++  private val seed = 20261128L
++  private val overwrite = VDotOpType.overwrite.litValue.toInt
++  private val accumulate = VDotOpType.accumulate.litValue.toInt
++  private val modes = Seq(overwrite, accumulate)
++  private val configs = for {
++    sew <- 0 to 3
++    lmul <- (0 to 3) ++ (if (sew == 0) Seq(5, 6, 7) else if (sew == 1) Seq(6, 7) else if (sew == 2) Seq(7) else Seq.empty)
++  } yield (sew, lmul)
++  private def mask(bits: Int): BigInt = (BigInt(1) << bits) - 1
++  private def span(sew: Int): Int = if (sew == 0) 16 else 1 << sew
++  private def payload(sew: Int): Int = math.min(span(sew), 8)
++  private def resultBits(sew: Int): Int = math.min(span(sew) * 8, math.max(8 << sew, 32))
++  private def groupBytes(lmul: Int): Int = if (lmul < 4) width / 8 << lmul else width / 8 >> (8 - lmul)
++  private def vlmax(sew: Int, lmul: Int): Int = groupBytes(lmul) / (1 << sew)
++  private def slices(lmul: Int): Int = if (lmul < 4) 1 << lmul else 1
++  private def repeated(byte: Int, bits: Int): BigInt = BigInt(f"${byte & 255}%02x" * (bits / 8), 16)
++
++  private case class Op(
++    label: String, lhs: BigInt, rhs: BigInt, old: BigInt, sew: Int, mode: Int,
++    vl: Int, lmul: Int = 0, uop: Int = 0, vmask: BigInt = 0, vm: Boolean = true,
++    ta: Boolean = false, ma: Boolean = false, vstart: Int = 0,
++    vill: Boolean = false, toV0: Boolean = false,
++  ) {
++    def illegal: Boolean = vill || vstart != 0 || !modes.contains(mode)
++  }
++
++  // Independent group-level specification, including clipped fractional groups.
++  private def expected(op: Op): BigInt = {
++    if (op.illegal || op.vl == 0) return op.old
++    val bytes = width / 8
++    val step = span(op.sew)
++    val bytesPerElement = 1 << op.sew
++    (0 until bytes / step).foldLeft(BigInt(0)) { (out, group) =>
++      val local = group * step
++      val global = op.uop * bytes + local
++      val first = global / bytesPerElement
++      val count = math.min(step, math.max(0, groupBytes(op.lmul) - global))
++      val field = math.min(resultBits(op.sew), count * 8)
++      val active = (0 until math.min(payload(op.sew), count)).filter { j =>
++        val index = first + j / bytesPerElement
++        index < op.vl && (op.vm || op.vmask.testBit(index))
++      }
++      val oldGroup = (op.old >> (local * 8)) & mask(step * 8)
++      val value = if (count == 0 || first >= op.vl) {
++        if (op.ta) mask(step * 8) else oldGroup
++      } else {
++        val body = if (active.isEmpty) {
++          if (op.ma) mask(count * 8) else oldGroup & mask(count * 8)
++        } else {
++          val sum = active.map { j =>
++            (op.lhs >> ((local + j) * 8)).toByte.toInt * (op.rhs >> ((local + j) * 8)).toByte.toInt
++          }.sum
++          val initial = if (op.mode == accumulate) oldGroup & mask(field) else BigInt(0)
++          (initial + sum) & mask(field)
++        }
++        val tailMask = mask(step * 8) ^ mask(count * 8)
++        body | (if (op.ta) tailMask else oldGroup & tailMask)
++      }
++      out | (value << (local * 8))
++    }
++  }
++
++  private def exeUnit(latency: Int): ExeUnitImp = {
++    val (base, _, _) = ArgParser.parse(Array("--disable-perf"))
++    val core = base(XSTileKey).head
++    val p = base.alterPartial { case XSCoreParamsKey => core }
++    val backend = core.backendParams
++    val configured = backend.allExuParams.find(_.fuConfigs.contains(cfg)).get
++    val params = configured.copy(fuConfigs = Seq(cfg.copy(latency = CertainLatency(latency))))(configured.schdType)
++    params.backendParam = backend
++    params.exuIdx = configured.exuIdx
++    val exu = LazyModule(new ExeUnit(params)(p))
++    exu.module
++  }
++
++  private def setup(dut: ExeUnitImp): Unit = {
++    dut.io.in.valid.poke(false.B)
++    dut.io.out.ready.poke(true.B)
++    dut.io.flush.valid.poke(false.B)
++    dut.io.flush.bits.level.poke(0.U)
++    dut.io.flush.bits.robIdx.flag.poke(false.B)
++    dut.io.flush.bits.robIdx.value.poke(0.U)
++    dut.clock.step()
++    dut.io.out.valid.expect(false.B)
++  }
++
++  private def drive(dut: ExeUnitImp, op: Op, tag: Int): Unit = {
++    val bits = dut.io.in.bits
++    val vpu = bits.vpu.get
++    bits.fuType.poke(FuType.vdot.ohid.U)
++    bits.fuOpType.poke(op.mode.U)
++    bits.imm.poke(0.U)
++    bits.robIdx.flag.poke(false.B)
++    bits.robIdx.value.poke(tag.U)
++    bits.pdest.poke((1 + tag % 31).U)
++    bits.vecWen.get.poke((!op.toV0).B)
++    bits.v0Wen.get.poke(op.toV0.B)
++    bits.src(0).poke(op.lhs.U)
++    bits.src(1).poke(op.rhs.U)
++    bits.src(2).poke(op.old.U)
++    bits.src(cfg.maskSrcIdx).poke(op.vmask.U)
++    bits.src(cfg.vconfigIdx).poke(op.vl.U)
++    vpu.vsew.poke(op.sew.U)
++    vpu.vlmul.poke(op.lmul.U)
++    vpu.vstart.poke(op.vstart.U)
++    vpu.vuopIdx.poke(op.uop.U)
++    vpu.vm.poke(op.vm.B)
++    vpu.vma.poke(op.ma.B)
++    vpu.vta.poke(op.ta.B)
++    vpu.vill.poke(op.vill.B)
++    dut.io.in.valid.poke(true.B)
++    dut.io.in.ready.expect(true.B)
++  }
++
++  private def check(dut: ExeUnitImp, op: Op, tag: Int): Unit = {
++    withClue(s"${op.label}, e${8 << op.sew}, LMUL=${op.lmul}, mode=${op.mode}, vl=${op.vl}, uop=${op.uop}: ") {
++      val result = expected(op).U
++      dut.io.out.valid.expect(true.B)
++      dut.io.out.bits.data(0).expect(result)
++      dut.io.out.bits.data(if (op.toV0) 2 else 1).expect(result)
++      dut.io.out.bits.robIdx.value.expect(tag.U)
++      dut.io.out.bits.pdest.expect((1 + tag % 31).U)
++      dut.io.out.bits.vecWen.get.expect((!op.toV0).B)
++      dut.io.out.bits.v0Wen.get.expect(op.toV0.B)
++      dut.io.out.bits.exceptionVec.get(ExceptionNO.illegalInstr).expect(op.illegal.B)
++    }
++  }
++
++  it should "execute 44 configuration and mode rows with every policy and boundary" in {
++    val random = new Random(seed)
++    val directed = for {
++      (sew, lmul) <- configs
++      mode <- modes
++      ta <- Seq(false, true)
++      ma <- Seq(false, true)
++      vl <- Seq(0, 1, vlmax(sew, lmul) - 1, vlmax(sew, lmul)).distinct
++      uop <- 0 until slices(lmul)
++      pattern <- 0 until 3
++    } yield Op("matrix", repeated(if (pattern == 0) -128 else 127, width),
++      repeated(if (pattern == 0) -128 else -128, width), BigInt(width, random), sew, mode, vl,
++      lmul = lmul, uop = uop, vmask = if (pattern == 1) BigInt(0) else BigInt("a5" * (width / 8), 16),
++      vm = pattern == 0, ta = ta, ma = ma)
++    val randomized = for (index <- 0 until 1000) yield {
++      val (sew, lmul) = configs(index % configs.size)
++      Op(s"random $index", BigInt(width, random), BigInt(width, random), BigInt(width, random),
++        sew, modes(index % 2), random.nextInt(vlmax(sew, lmul) + 1), lmul,
++        random.nextInt(slices(lmul)), BigInt(width, random), random.nextBoolean(),
++        random.nextBoolean(), random.nextBoolean(), toV0 = index % 7 == 0)
++    }
++    val base = Op("control", repeated(-1, width), repeated(1, width), mask(width), 0, overwrite, 3)
++    val controls = Seq(base.copy(toV0 = true), base.copy(lhs = base.old),
++      base.copy(mode = accumulate), base.copy(vill = true), base.copy(vstart = 1), base.copy(mode = 0))
++    val operations = directed ++ randomized ++ controls
++    assert(configs.size == 22)
++    val configuredLatency = cfg.latency.latencyVal.get
++    test(exeUnit(configuredLatency)).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++      setup(dut)
++      for (cycle <- 0 until operations.size + configuredLatency - 1) {
++        if (cycle < operations.size) drive(dut, operations(cycle), 2 + cycle % 40)
++        else dut.io.in.valid.poke(false.B)
++        dut.clock.step()
++        val completed = cycle - configuredLatency + 1
++        if (completed >= 0) check(dut, operations(completed), 2 + completed % 40)
++        else dut.io.out.valid.expect(false.B)
++      }
++      dut.io.in.valid.poke(false.B)
++      dut.clock.step()
++      dut.io.out.valid.expect(false.B)
++    }
++    println(s"VDOT SPEC r1 config-rows=44, configured-latency=$configuredLatency, policies=4, directed=${directed.size}, random=${randomized.size}, controls=${controls.size}, seed=$seed")
++  }
++
++  it should "align changing group layouts at latency two and discard flushed work" in {
++    val operations = Seq(
++      Op("e64", repeated(-128, width), repeated(127, width), mask(width), 3, overwrite, 2),
++      Op("e8 fractional", repeated(-128, width), repeated(-128, width), mask(width), 0, accumulate, 2, lmul = 5),
++      Op("e8 next register", repeated(1, width), repeated(2, width), mask(width), 0, overwrite, 17, lmul = 1, uop = 1),
++      Op("e32 v0", repeated(3, width), repeated(-2, width), mask(width), 2, accumulate, 4, toV0 = true),
++    )
++    test(exeUnit(2)).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++      setup(dut)
++      for (cycle <- 0 until operations.size + 1) {
++        if (cycle < operations.size) drive(dut, operations(cycle), cycle + 2)
++        else dut.io.in.valid.poke(false.B)
++        dut.clock.step()
++        if (cycle > 0) check(dut, operations(cycle - 1), cycle + 1)
++        else dut.io.out.valid.expect(false.B)
++      }
++      dut.io.in.valid.poke(false.B)
++      dut.clock.step()
++      dut.io.out.valid.expect(false.B)
++      drive(dut, operations.head, 14)
++      dut.clock.step()
++      dut.io.out.valid.expect(false.B)
++      dut.io.in.valid.poke(false.B)
++      dut.io.flush.bits.robIdx.value.poke(13.U)
++      dut.io.flush.valid.poke(true.B)
++      dut.clock.step()
++      dut.io.out.valid.expect(false.B)
++      dut.io.flush.valid.poke(false.B)
++      dut.clock.step()
++      dut.io.out.valid.expect(false.B)
++    }
++    println("VDOT SPEC r1 latency=2, mixed=4, flushed=1")
++  }
++
++  for (dataWidth <- Seq(64, 128, 256)) {
++    it should s"share exact byte products and result-field accumulation at width $dataWidth" in {
++      val random = new Random(seed)
++      test(new VDotDatapath(dataWidth)).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++        for (sew <- 0 to 3; mode <- modes; index <- 0 until 100) {
++          val lhs = if (index == 0) repeated(-128, dataWidth) else BigInt(dataWidth, random)
++          val rhs = if (index == 0) repeated(127, dataWidth) else BigInt(dataWidth, random)
++          val old = if (index < 2) mask(dataWidth) else BigInt(dataWidth, random)
++          val active = if (index == 0) mask(dataWidth / 8) else BigInt(dataWidth / 8, random)
++          val step = span(sew)
++          val result = (0 until (dataWidth / 8 + step - 1) / step).foldLeft(BigInt(0)) { (out, group) =>
++            val local = group * step
++            val field = math.min(resultBits(sew), dataWidth - local * 8)
++            val sum = (0 until math.min(payload(sew), dataWidth / 8 - local)).filter(j => active.testBit(local + j)).map { j =>
++              (lhs >> ((local + j) * 8)).toByte.toInt * (rhs >> ((local + j) * 8)).toByte.toInt
++            }.sum
++            val initial = if (mode == accumulate) (old >> (local * 8)) & mask(field) else BigInt(0)
++            out | (((initial + sum) & mask(field)) << (local * 8))
++          }
++          dut.io.vs1.poke(lhs.U)
++          dut.io.vs2.poke(rhs.U)
++          dut.io.oldVd.poke(old.U)
++          dut.io.byteActive.poke(active.U)
++          dut.io.sew.poke(sew.U)
++          dut.io.accumulate.poke((mode == accumulate).B)
++          dut.io.result.expect(result.U)
++        }
++      }
++      println(s"VDOT SPEC r1 arithmetic width=$dataWidth, cases=800, seed=$seed")
++    }
++  }
++
++  it should "decode all legal groups, old-vd dependencies, and reserved legacy rejection" in {
++    def encode(vd: Int, mode: Int, vm: Boolean, vs1: Int = 8, vs2: Int = 16): BigInt = {
++      val base = if (mode == overwrite) BigInt("b000200b", 16) else BigInt("b400200b", 16)
++      base | (BigInt(if (vm) 1 else 0) << 25) | (BigInt(vs2) << 20) | (BigInt(vs1) << 15) | (BigInt(vd) << 7)
++    }
++    test(new VDotFullDecodeHarness).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++      dut.io.vstart.poke(0.U)
++      for ((sew, lmul) <- configs; mode <- modes) {
++        dut.io.sew.poke(sew.U)
++        dut.io.lmul.poke(lmul.U)
++        dut.io.instruction.poke(encode(24, mode, vm = true).U)
++        dut.io.isVdot.expect(true.B)
++        dut.io.mode.expect(mode.U)
++        dut.io.readsOldVd.expect(true.B)
++        dut.io.dependsOnOldVd.expect((mode == accumulate).B)
++        dut.io.writesPartOfVd.expect((lmul >= 5).B)
++        dut.io.microOps.expect(slices(lmul).U)
++        dut.io.illegal.expect(false.B)
++        dut.io.vstart.poke(1.U)
++        dut.io.illegal.expect(true.B)
++        dut.io.vstart.poke(0.U)
++        dut.io.instruction.poke(encode(0, mode, vm = false).U)
++        dut.io.illegal.expect(true.B)
++        dut.io.instruction.poke(encode(0, mode, vm = true).U)
++        dut.io.illegal.expect(false.B)
++      }
++      dut.io.lmul.poke(0.U)
++      for (sew <- 0 to 3) {
++        dut.io.sew.poke(sew.U)
++        dut.io.instruction.poke(BigInt("b2c52457", 16).U)
++        dut.io.isVdot.expect(false.B)
++        dut.io.illegal.expect(true.B)
++      }
++      dut.io.sew.poke(2.U)
++      dut.io.lmul.poke(3.U)
++      dut.io.instruction.poke(encode(25, accumulate, vm = true).U)
++      dut.io.illegal.expect(true.B)
++    }
++    println("VDOT SPEC r1 DecodeUnit + VecExceptionGen rows=44, fractional=12, VSTART/v0/alignment/legacy covered")
++  }
++
++  it should "retain VDOT execution units and v0 writeback in MinimalSimConfig" in {
++    val core = (new MinimalSimConfig)(XSTileKey).head
++    val units = core.backendParams.allExuParams.filter(_.fuConfigs.contains(cfg)).map(_.name).toSet
++    units.nonEmpty shouldBe true
++    core.VLEN shouldBe width
++    cfg.writeV0Rf shouldBe true
++    println(s"VDOT current MinimalSimConfig VLEN=${core.VLEN}, configured-latency=${cfg.latency.latencyVal.get}, units=${units.toSeq.sorted.mkString(",")}")
++  }
++}
++
+diff --git a/src/test/scala/xiangshan/backend/fu/wrapper/VDotE8UTest.scala b/src/test/scala/xiangshan/backend/fu/wrapper/VDotE8UTest.scala
+new file mode 100755
+index 0000000000000000000000000000000000000000..d65cc7fec0ec818bdec458910af49c5689eba96e
+--- /dev/null
++++ b/src/test/scala/xiangshan/backend/fu/wrapper/VDotE8UTest.scala
+@@ -0,0 +1,35 @@
++package xiangshan.backend.fu.wrapper
++
++import chisel3._
++import chiseltest._
++import scala.util.Random
++import xiangshan.XSTester
++
++/** Focused regression for the descriptor payload, padding and old-field boundary. */
++class VDotE8UTest extends XSTester {
++  it should "reduce active low payload bytes and clear group padding for both modes" in {
++    val random = new Random(20261128L)
++    val width = 128
++    test(new VDotDatapath(width)).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++      for (acc <- Seq(false, true); index <- 0 until 128) {
++        val lhs = BigInt(width, random)
++        val rhs = BigInt(width, random)
++        val old = BigInt(width, random)
++        val active = BigInt(16, random)
++        val sum = (0 until 8).filter(active.testBit).map { byte =>
++          (lhs >> (byte * 8)).toByte.toInt * (rhs >> (byte * 8)).toByte.toInt
++        }.sum
++        val initial = if (acc) old & ((BigInt(1) << 32) - 1) else BigInt(0)
++        val expected = (initial + sum) & ((BigInt(1) << 32) - 1)
++        dut.io.vs1.poke(lhs.U)
++        dut.io.vs2.poke(rhs.U)
++        dut.io.oldVd.poke(old.U)
++        dut.io.byteActive.poke(active.U)
++        dut.io.sew.poke(0.U)
++        dut.io.accumulate.poke(acc.B)
++        dut.io.result.expect(expected.U)
++      }
++    }
++    println("VDOT SPEC r1 low-payload/padding regression cases=256, seed=20261128")
++  }
++}
+diff --git a/src/test/scala/xiangshan/backend/fu/wrapper/VDotFamilyAltDecodeTest.scala b/src/test/scala/xiangshan/backend/fu/wrapper/VDotFamilyAltDecodeTest.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..5079a543e4afc29c8354d674a804c3533fe8e5f8
+--- /dev/null
++++ b/src/test/scala/xiangshan/backend/fu/wrapper/VDotFamilyAltDecodeTest.scala
+@@ -0,0 +1,321 @@
++package xiangshan.backend.fu.wrapper
++
++import chisel3._
++import chiseltest._
++import org.chipsalliance.cde.config.Parameters
++import xiangshan.{ExceptionNO, SrcType, XSModule, XSTester}
++import xiangshan.backend.decode.{DecodeUnit, DecodeUnitComp, VecExceptionGen}
++import xiangshan.backend.fu.{FuConfig, FuType, VDotOpType}
++import xiangshan.backend.fu.fpu.IntFPToVec
++import xiangshan.backend.issue.ImmExtractor
++
++private class VDotFamilySplitProbe(implicit p: Parameters) extends XSModule {
++  class Uop extends Bundle {
++    val valid = Bool()
++    val dot = Bool()
++    val broadcast = Bool()
++    val mode = UInt(8.W)
++    val index = UInt(8.W)
++    val sources = Vec(3, UInt(6.W))
++    val dest = UInt(6.W)
++    val readsImmediate = Bool()
++    val readsVector = Bool()
++    val readsInteger = Bool()
++    val readsMask = Bool()
++    val readsVl = Bool()
++    val tailAgnostic = Bool()
++    val maskAgnostic = Bool()
++    val unmasked = Bool()
++    val actualTailAgnostic = Bool()
++    val actualMaskAgnostic = Bool()
++    val usesOld = Bool()
++    val writesPartial = Bool()
++    val first = Bool()
++    val last = Bool()
++    val writesVector = Bool()
++    val illegal = Bool()
++  }
++
++  val io = IO(new Bundle {
++    val inst = Input(UInt(32.W))
++    val sew = Input(UInt(2.W))
++    val lmul = Input(UInt(3.W))
++    val vill = Input(Bool())
++    val vta = Input(Bool())
++    val vma = Input(Bool())
++    val vsOff = Input(Bool())
++    val vstart = Input(UInt(8.W))
++    val scalar = Input(UInt(64.W))
++    val enqueue = Input(Bool())
++    val ready = Output(Bool())
++    val issue = Input(Bool())
++    val flush = Input(Bool())
++    val isVdot = Output(Bool())
++    val illegal = Output(Bool())
++    val broadcastValid = Output(Bool())
++    val broadcastData = Output(UInt(128.W))
++    val uops = Output(Vec(RenameWidth, new Uop))
++  })
++
++  private val decode = Module(new DecodeUnit)
++  decode.io.enq := 0.U.asTypeOf(decode.io.enq)
++  decode.io.enq.ctrlFlow.instr := io.inst
++  decode.io.enq.vtype.vsew := io.sew
++  decode.io.enq.vtype.vlmul := io.lmul
++  decode.io.enq.vtype.illegal := io.vill
++  decode.io.enq.vtype.vta := io.vta
++  decode.io.enq.vtype.vma := io.vma
++  decode.io.enq.vstart := io.vstart
++  decode.io.csrCtrl := 0.U.asTypeOf(decode.io.csrCtrl)
++  decode.io.fromCSR := 0.U.asTypeOf(decode.io.fromCSR)
++  decode.io.fromCSR.illegalInst.vsIsOff := io.vsOff
++
++  private val decoded = decode.io.deq.decodedInst
++  private val legality = Module(new VecExceptionGen)
++  legality.io.inst := decoded.instr
++  legality.io.decodedInst := decoded
++  legality.io.vtype := decoded.vpu.vtype
++  legality.io.vstart := decoded.vpu.vstart
++  io.isVdot := FuType.FuTypeOrR(decoded.fuType, FuType.vdot)
++  io.illegal := decoded.exceptionVec(ExceptionNO.illegalInstr) || legality.io.illegalInst
++
++  private val splitter = Module(new DecodeUnitComp)
++  splitter.io.redirect := io.flush
++  splitter.io.csrCtrl := 0.U.asTypeOf(splitter.io.csrCtrl)
++  splitter.io.vtypeBypass := 0.U.asTypeOf(splitter.io.vtypeBypass)
++  splitter.io.in.valid := io.enqueue
++  splitter.io.in.bits.simpleDecodedInst := decoded
++  splitter.io.in.bits.uopInfo := decode.io.deq.uopInfo
++  io.ready := splitter.io.in.ready
++
++  for ((issued, observed) <- splitter.io.out.complexDecodedInsts.zip(io.uops)) {
++    issued.ready := io.issue
++    val op = issued.bits
++    observed.valid := issued.valid
++    observed.dot := FuType.FuTypeOrR(op.fuType, FuType.vdot)
++    observed.broadcast := FuType.FuTypeOrR(op.fuType, FuType.i2v)
++    observed.mode := op.fuOpType
++    observed.index := op.uopIdx
++    observed.sources := VecInit(op.lsrc.take(3))
++    observed.dest := op.ldest
++    observed.readsImmediate := op.srcType(0) === SrcType.imm
++    observed.readsVector := SrcType.isVp(op.srcType(0))
++    observed.readsInteger := op.srcType(0) === SrcType.reg
++    observed.readsMask := SrcType.isVp(op.srcType(3))
++    observed.readsVl := SrcType.isVp(op.srcType(4))
++    observed.tailAgnostic := op.vpu.specVta
++    observed.maskAgnostic := op.vpu.specVma
++    observed.unmasked := op.vpu.vm
++    observed.actualTailAgnostic := op.vpu.vta
++    observed.actualMaskAgnostic := op.vpu.vma
++    observed.usesOld := op.vpu.isDependOldVd
++    observed.writesPartial := op.vpu.isWritePartVd
++    observed.first := op.firstUop
++    observed.last := op.lastUop
++    observed.writesVector := op.vecWen
++    observed.illegal := op.exceptionVec(ExceptionNO.illegalInstr)
++  }
++
++  // Drive the same register-data and extracted-immediate ports used by the integer EXU.
++  private val prefix = splitter.io.out.complexDecodedInsts.head
++  private val imm = Module(new ImmExtractor(64, Set(xiangshan.SelImm.IMM_OPIVIS.litValue)))
++  imm.io.in.imm := prefix.bits.imm
++  imm.io.in.immType := prefix.bits.selImm
++  private val i2v = Module(new IntFPToVec(FuConfig.I2vCfg))
++  i2v.io.flush := 0.U.asTypeOf(i2v.io.flush)
++  i2v.io.in.valid := prefix.fire && io.uops.head.broadcast && !io.uops.head.illegal && !io.flush
++  i2v.io.in.bits := 0.U.asTypeOf(i2v.io.in.bits)
++  i2v.io.in.bits.ctrl.fuOpType := prefix.bits.fuOpType
++  i2v.io.in.bits.data.src(0) := Mux(prefix.bits.lsrc(0) === 0.U, 0.U, io.scalar)
++  i2v.io.in.bits.data.src(1) := imm.io.out.imm
++  i2v.io.out.ready := true.B
++  io.broadcastValid := i2v.io.out.valid
++  io.broadcastData := i2v.io.out.bits.res.data
++}
++
++class VDotFamilyAltDecodeTest extends XSTester {
++  private val vv = 2
++  private val vi = 3
++  private val vx = 4
++  private val forms = Seq(vv, vx, vi)
++  private val scalarPattern = BigInt("c07fff8004030201", 16)
++
++  private def encode(form: Int, ac: Boolean, src: Int, vd: Int = 24,
++                     vs2: Int = 16, vm: Boolean = true): BigInt = {
++    BigInt(if (ac) 0xb400000bL else 0xb000000bL) | (BigInt(form) << 12) |
++      (BigInt(if (vm) 1 else 0) << 25) | (BigInt(vs2) << 20) |
++      (BigInt(src & 31) << 15) | (BigInt(vd) << 7)
++  }
++
++  private def repeatElement(value: BigInt, width: Int): BigInt = {
++    val element = value & ((BigInt(1) << width) - 1)
++    (0 until 128 by width).map(shift => element << shift).reduce(_ | _)
++  }
++
++  it should "lower all VDOT family rows through native split and scalar broadcast" in {
++    test(new VDotFamilySplitProbe).withAnnotations(Seq(VerilatorBackendAnnotation)) { dut =>
++      dut.io.inst.poke(0.U)
++      dut.io.sew.poke(0.U)
++      dut.io.lmul.poke(0.U)
++      dut.io.vill.poke(false.B)
++      dut.io.vta.poke(false.B)
++      dut.io.vma.poke(false.B)
++      dut.io.vsOff.poke(false.B)
++      dut.io.vstart.poke(0.U)
++      dut.io.scalar.poke(scalarPattern.U)
++      dut.io.enqueue.poke(false.B)
++      dut.io.issue.poke(true.B)
++      dut.io.flush.poke(false.B)
++      dut.clock.step()
++
++      def start(word: BigInt, sew: Int, lmul: Int): Unit = {
++        dut.io.inst.poke(word.U)
++        dut.io.sew.poke(sew.U)
++        dut.io.lmul.poke(lmul.U)
++        dut.io.isVdot.expect(true.B)
++        dut.io.illegal.expect(false.B)
++        dut.io.ready.expect(true.B)
++        dut.io.enqueue.poke(true.B)
++        dut.clock.step()
++        dut.io.enqueue.poke(false.B)
++      }
++
++      var total = 0
++      def checkRow(form: Int, sew: Int, lmul: Int, ac: Boolean, src: Int,
++                   vm: Boolean = true, vta: Boolean = false, vma: Boolean = false): Unit = {
++        withClue(s"funct3=$form, e${8 << sew}, vlmul=$lmul, ac=$ac, src=$src, vm=$vm, vta=$vta, vma=$vma: ") {
++          val slices = if (lmul < 4) 1 << lmul else 1
++          val prefix = if (form == vv) 0 else 1
++          val expected = slices + prefix
++          val mode = if (ac) VDotOpType.accumulate.litValue else VDotOpType.overwrite.litValue
++          dut.io.vta.poke(vta.B)
++          dut.io.vma.poke(vma.B)
++          start(encode(form, ac, src, vm = vm), sew, lmul)
++          var seen = 0
++          while (seen < expected) {
++            val batch = dut.io.uops.filter(_.valid.peek().litToBoolean)
++            assert(batch.nonEmpty, "splitter emitted no uops for an accepted VDOT")
++            dut.io.broadcastValid.expect((prefix == 1 && seen == 0).B)
++            if (prefix == 1 && seen == 0) {
++              val scalar = if (form == vi) BigInt(src) else if (src == 0) BigInt(0) else scalarPattern
++              dut.io.broadcastData.expect(repeatElement(scalar, 8 << sew).U)
++            }
++            for (uop <- batch) {
++              uop.first.expect((seen == 0).B)
++              uop.last.expect((seen == expected - 1).B)
++              uop.writesVector.expect(true.B)
++              uop.illegal.expect(false.B)
++              if (seen < prefix) {
++                uop.broadcast.expect(true.B)
++                uop.dot.expect(false.B)
++                uop.sources.head.expect((src & 31).U)
++                uop.readsImmediate.expect((form == vi).B)
++                uop.readsVector.expect(false.B)
++                uop.readsInteger.expect((form == vx).B)
++                uop.readsMask.expect(false.B)
++                uop.readsVl.expect(false.B)
++                uop.tailAgnostic.expect(false.B)
++                uop.maskAgnostic.expect(false.B)
++                uop.unmasked.expect(true.B)
++                uop.actualTailAgnostic.expect(false.B)
++                uop.actualMaskAgnostic.expect(false.B)
++                uop.usesOld.expect(false.B)
++                uop.writesPartial.expect(false.B)
++                uop.dest.expect(32.U)
++              } else {
++                val slice = seen - prefix
++                uop.broadcast.expect(false.B)
++                uop.dot.expect(true.B)
++                uop.mode.expect(mode.U)
++                uop.index.expect(slice.U)
++                uop.sources(0).expect((if (prefix == 0) src + slice else 32).U)
++                uop.sources(1).expect((16 + slice).U)
++                uop.sources(2).expect((24 + slice).U)
++                uop.dest.expect((24 + slice).U)
++                uop.readsImmediate.expect(false.B)
++                uop.readsVector.expect(true.B)
++                uop.readsInteger.expect(false.B)
++                uop.readsMask.expect((!vm).B)
++                uop.readsVl.expect(true.B)
++                uop.tailAgnostic.expect(vta.B)
++                uop.maskAgnostic.expect(vma.B)
++                uop.unmasked.expect(vm.B)
++                uop.actualTailAgnostic.expect(vta.B)
++                uop.actualMaskAgnostic.expect(vma.B)
++                uop.usesOld.expect(ac.B)
++                uop.writesPartial.expect((lmul >= 5).B)
++              }
++              seen += 1
++            }
++            dut.clock.step()
++          }
++          seen shouldBe expected
++          dut.io.uops.foreach(_.valid.expect(false.B))
++          total += 1
++        }
++      }
++
++      for {
++        form <- forms
++        sew <- 0 to 3
++        lmul <- (0 to 3) ++ (5 + sew until 8)
++        ac <- Seq(false, true)
++      } checkRow(form, sew, lmul, ac, if (form == vv) 8 else if (form == vx) 3 else -1)
++      total shouldBe 132
++      for (sew <- 0 to 3; imm <- Seq(-16, 0, 1, 15)) checkRow(vi, sew, 0, false, imm)
++      for (sew <- 0 to 3) checkRow(vx, sew, 0, true, 0)
++      checkRow(vx, 1, 6, true, 5, vm = false, vta = true, vma = true)
++      checkRow(vi, 0, 5, true, -16, vm = false, vta = true, vma = true)
++      dut.io.vta.poke(false.B)
++      dut.io.vma.poke(false.B)
++
++      dut.io.sew.poke(2.U)
++      dut.io.lmul.poke(3.U)
++      for (form <- forms; ac <- Seq(false, true)) {
++        val src = if (form == vv) 8 else if (form == vx) 3 else -1
++        dut.io.inst.poke(encode(form, ac, src, vd = 0).U)
++        dut.io.illegal.expect(false.B)
++        dut.io.inst.poke(encode(form, ac, src, vd = 0, vm = false).U)
++        dut.io.illegal.expect(true.B)
++        dut.io.inst.poke(encode(form, ac, src, vd = 25).U)
++        dut.io.illegal.expect(true.B)
++        dut.io.inst.poke(encode(form, ac, src, vs2 = 17).U)
++        dut.io.illegal.expect(true.B)
++        dut.io.inst.poke(encode(form, ac, src).U)
++        dut.io.vill.poke(true.B)
++        dut.io.illegal.expect(true.B)
++        dut.io.vill.poke(false.B)
++        dut.io.vsOff.poke(true.B)
++        dut.io.illegal.expect(true.B)
++        dut.io.vsOff.poke(false.B)
++        dut.io.vstart.poke(1.U)
++        dut.io.illegal.expect(true.B)
++        dut.io.vstart.poke(0.U)
++      }
++      for (funct3 <- 0 to 7 if !forms.contains(funct3); ac <- Seq(false, true)) {
++        dut.io.inst.poke(encode(funct3, ac, 8).U)
++        dut.io.isVdot.expect(false.B)
++        dut.io.illegal.expect(true.B)
++      }
++      dut.io.inst.poke(BigInt("b2c52457", 16).U)
++      dut.io.isVdot.expect(false.B)
++      dut.io.illegal.expect(true.B)
++
++      start(encode(vx, ac = true, src = 3), 0, 3)
++      dut.io.broadcastValid.expect(true.B)
++      dut.clock.step()
++      dut.io.uops.head.valid.expect(true.B)
++      dut.io.uops.head.dot.expect(true.B)
++      dut.io.issue.poke(false.B)
++      dut.io.flush.poke(true.B)
++      dut.clock.step()
++      dut.io.flush.poke(false.B)
++      dut.io.issue.poke(true.B)
++      dut.io.uops.foreach(_.valid.expect(false.B))
++      dut.io.broadcastValid.expect(false.B)
++      checkRow(vi, 2, 0, true, 1)
++      println(s"VDOT family alternate native splitter: 132 legal rows, ${total - 132} additional split sequences, " +
++        "reserved/CSR/alignment checks and a redirected m8 suffix")
++    }
++  }
++}

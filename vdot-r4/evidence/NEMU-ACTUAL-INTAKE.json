@@ -1,0 +1,66 @@
+{
+  "schema": "vdot-r4-NEMU-actual-certificate-public-projection/1",
+  "at": "2026-11-29T05:36:48.909528+08:00",
+  "status": "ACTUAL_SOURCE_ONLY_CLI_REFERENCE_COMPILE_AND_REPRESENTATIVE_RUNTIME_ACCEPTED",
+  "3.1.1": "new separate CLI/reference actual source-only compile, ABI/API and representative actual regression independently host-accepted; production historical binaries remain separately identified",
+  "3.1.2": "NO_NEW_CORE_RUN_OR_NEW_REFERENCE_INTEGRATION; production8fbe and accepted A/B records unchanged",
+  "products": {
+    "cli": {
+      "path": "products/cli/riscv64-nemu-interpreter",
+      "sha256": "b8974274b264f34d36726d35550be8c8d3650ff787e5601192b011d772fc23a2",
+      "bytes": 537208,
+      "historical_sha256": "c0597eee65b26afbd831a270ae7bac4249d433d0849779ca42b23abedc5353b2",
+      "byte_identical": false,
+      "text_bytes_identical": false
+    },
+    "ref": {
+      "path": "products/ref/riscv64-nemu-interpreter-so",
+      "sha256": "1e8c7e198aa4b781e85cca81fdea2466acffcb24a3cd4ce3c880b407582f9a19",
+      "bytes": 1467792,
+      "historical_sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+      "byte_identical": false,
+      "text_bytes_identical": false
+    }
+  },
+  "source_input_zip_sha256": "b08a7c66a22ab352b228c3d1038e6fb783e66b2fb1712d30d9b82597bd48578d",
+  "raw_archive_sha256": "834ab47672038e1b10ba1491fd427bcfee6536480980c226ca298e6328f1151c",
+  "host_independent_receipt": {
+    "path": "verification/RESULT.json",
+    "sha256": "5383d29a800c1567b2cf7b9d0f40eed876fac3bfb4d593a52614c74c2db0c566"
+  },
+  "new_binary_records": 2426,
+  "historical_comparison_records": 36,
+  "new_binary_CSR14_fields": 33460,
+  "actual_successful_processes": 12,
+  "new_DUT_runs": 0,
+  "production_reference_replaced": false,
+  "tval": "Official/task-start preimages lack the hook; captured R2 hook inherited unchanged. Flag0 original rule; flag1 broader than VDOT. Eighteen default cases passed across new/historical CLI/ref. First introduction and VDOT necessity unproved.",
+  "actual_replay_entry": "runtime/run_acceptance_final.py",
+  "replay_entry_validation": "remote check-only passed; exact child helpers/guests actually exercised in retained runs; consolidated repeat not started",
+  "preserved_failures": "originals tar includes old checker omitted bootstrapcc, initial ELF-size parser, wrong-I argv and incomplete NMIE/MDT guest; no false PASS",
+  "build_wall_s": 295.555498606,
+  "limits": [
+    "not bit-identical to historical products; new product identity must remain explicit",
+    "bootstrap9/role compiler provenance uses actual successful Make trace, not tool-wrapper finish events",
+    "exception mstatus checking follows the original VS-bit rule; no stronger all-bit claim",
+    "14CSR fixtures2390 rows; tval18 uses8-u64 trap records, not another14CSR matrix",
+    "no source-only new-product full-core Difftest; legacy2062/role stays on8fbe",
+    "EX_VI/forced flag1/full standard-illegal behavior not covered by the18-case test",
+    "compiler/OS libraries were installed inputs, not built from source here; final license clearance remains separate",
+    "root/path portability beyond this authorized VM layout not executed",
+    "original alternate Git HEAD and first shared-hook commit remain unknown",
+    "dependency historical revisions, compiler/OS retrieval closure and contributor clearance not upgraded by these tests"
+  ],
+  "owner_original_certificate_sha256": "a4caf9b3cbf160b87198fe36f60612a93f415bb3122c85c79750ce68e1ddfc22",
+  "owner_manifest_sha256": "ea8fe0794192f4aa6f65ce7da677a1451b66fb42670ff5ec9127ed544013f2e9",
+  "independent_release_record_decode": {
+    "new_rows": 2426,
+    "historical_rows": 36,
+    "raw_records_exact_owner_match": true,
+    "CSR14_fields": 33460
+  },
+  "portable_proof_asset": "public-nemu-actual-proof",
+  "raw_originals_held": true,
+  "production_common_reference_sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+  "projection": "Original certificate hash retained; internal resource scheduling metadata omitted; product hashes, acceptance time, coverage and limits retained."
+}

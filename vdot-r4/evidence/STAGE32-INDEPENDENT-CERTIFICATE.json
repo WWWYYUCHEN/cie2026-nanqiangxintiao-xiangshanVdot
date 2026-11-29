@@ -1,0 +1,90 @@
+{
+  "schema": "r4-independent-stage32-counter-certificate-v1",
+  "status": "PASS_INDEPENDENT_ALL266_SCOPED519_STAGE32_AND_COUNTER",
+  "issued_at": "2026-11-29T11:12:25.835213+08:00",
+  "issuer": "Zeno independent evidence audit",
+  "stage32_accepted": true,
+  "ordered_counter_boundary_accepted": true,
+  "stage33_accepted": false,
+  "independent_scope": {
+    "independent_N2_originals": 126,
+    "independent_raw_records": 4204,
+    "actual_destination_capture_records": 4204,
+    "actual_custom_writeback_records": 1064,
+    "required_N2_originals": 126,
+    "required_raw_records": 4204,
+    "observed_candidate_AB_cells": 1038,
+    "required_candidate_AB_cells": 1038,
+    "missing_candidate_AB_cells": 0,
+    "observed_control_AB_cells": 1064,
+    "required_control_AB_cells": 1064,
+    "missing_control_AB_cells": 0,
+    "same_ELF_AB_sample_coordinates": 2102,
+    "full_IDs": 266,
+    "required_IDs": 266,
+    "required_RVV_candidates": 519,
+    "suffix_counts": {
+      "vv": 44,
+      "vx": 44,
+      "vi": 44,
+      "vs": 44,
+      "wv": 30,
+      "wx": 30,
+      "wi": 30
+    },
+    "native_standard_NEMU_proof": {
+      "path": "<HOST_WORKSPACE>/.remote-stage/full-vdot-20261128/family/validation-r4/core-evidence/zeno-raw-first-review-01/receipt-line-01/formal-precheck-02/run-01/independent-core/NEMU266-OFFLINE-REPLAY.json",
+      "bytes": 374938,
+      "sha256": "22519f53f2fa071b800fb70e25e119e64e1797aeef6fd443453596b2504f0742"
+    },
+    "no_repeated_NEMU_or_owner_numeric_execution": true,
+    "counter_source_and_mini_proof": {
+      "path": "<HOST_WORKSPACE>/.remote-stage/full-vdot-20261128/family/validation-r4/core-evidence/zeno-raw-first-review-01/receipt-line-01/stage32专项-01/raw-replay-03/SOURCE-AND-MINI-CONTROLS.json",
+      "bytes": 3187,
+      "sha256": "afcc8c421ae437272acff3272bf9130fbfa5a0d89dfb84c142e4aedfa1735891"
+    },
+    "four_fence_PCs": [
+      "0x801b3218",
+      "0x801b3224",
+      "0x801b324c",
+      "0x801b3260"
+    ],
+    "counter_read_PCs": {
+      "clock_begin": "0x801b321c",
+      "ir_begin": "0x801b3220",
+      "clock_end": "0x801b3264",
+      "ir_end": "0x801b3268"
+    },
+    "actual_counter_quantum": {
+      "A": 1,
+      "B": 1
+    },
+    "actual_instret_offset": 0,
+    "actual_mini_positive_windows": 48,
+    "actual_same_byte_AB_empty_BAD_controls": 2
+  },
+  "blocks": [],
+  "errors": [],
+  "snapshot": {
+    "path": "<HOST_WORKSPACE>/.remote-stage/full-vdot-20261128/family/validation-r4/core-evidence/zeno-raw-first-review-01/receipt-line-01/stage32专项-01/raw-census-03/MANIFEST.json",
+    "bytes": 70076,
+    "sha256": "dbb257a6337b02debee9a24a98284ff5c46a4d93c929b1032d886e3dc2770bd5"
+  },
+  "raw_replay": {
+    "path": "<HOST_WORKSPACE>/.remote-stage/full-vdot-20261128/family/validation-r4/core-evidence/zeno-raw-first-review-01/receipt-line-01/stage32专项-01/raw-replay-03/MANIFEST.json",
+    "bytes": 2994,
+    "sha256": "2070d813ad2854859396492d4d4adc26efc80a698a0d247b22fb89820b80a3c8"
+  },
+  "native_closed_packet": {
+    "path": "<HOST_WORKSPACE>/.remote-stage/full-vdot-20261128/family/core-r4/erie/downloads/formal-stage32-counter-20261129T010607Z/ORIGINALS.json",
+    "bytes": 903,
+    "sha256": "642abd78dec3eb7935904ee480798c9f27b6bcc638a5b1c7a3ca07a41509fb76"
+  },
+  "final_timing_owner_SHA_still_required": true,
+  "no_latency_or_speedup_acceptance_in_this_certificate": true,
+  "new_VM_operations": 0,
+  "new_DUT_runs": 0,
+  "new_NEMU_runs": 0,
+  "owner_registry_writes": 0,
+  "exit_code": 0
+}

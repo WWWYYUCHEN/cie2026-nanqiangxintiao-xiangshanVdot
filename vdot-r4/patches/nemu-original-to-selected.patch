@@ -1,0 +1,539 @@
+diff --git a/src/isa/riscv64/include/isa-all-instr.h b/src/isa/riscv64/include/isa-all-instr.h
+--- a/src/isa/riscv64/include/isa-all-instr.h
++++ b/src/isa/riscv64/include/isa-all-instr.h
+@@ -155,7 +155,8 @@
+ 
+ #ifdef CONFIG_RVV
+ #define VECTOR_INSTR_TERNARY(f) \
+-  f(vadd) f(vsub) f(vrsub) f(vminu) f(vmin) \
++  f(vadd) f(vdot_overwrite) f(vdot_accumulate) \
++  f(vsub) f(vrsub) f(vminu) f(vmin) \
+   f(vmaxu) f(vmax) f(vand) f(vor) f(vxor) \
+   f(vrgather) f(vrgatherei16) \
+   f(vadc) f(vmadc) f(vsbc) f(vmsbc) \
+diff --git a/src/isa/riscv64/instr/decode.c b/src/isa/riscv64/instr/decode.c
+--- a/src/isa/riscv64/instr/decode.c
++++ b/src/isa/riscv64/instr/decode.c
+@@ -97,6 +97,20 @@
+   def_INSTR_TAB  ("??????? ????? ????? ??? ????? 10100 ??",         op_fp);
+ #endif // CONFIG_FPU_NONE
+ #ifdef CONFIG_RVV
++  def_INSTR_IDTAB("101100? ????? ????? 010 ????? 00010 11", OP_V  , vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 010 ????? 00010 11", OP_V  , vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 100 ????? 00010 11", OP_V  , vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 100 ????? 00010 11", OP_V  , vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 011 ????? 00010 11", OP_V  , vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 011 ????? 00010 11", OP_V  , vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 000 ????? 00010 11", VDOT_R3, vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 000 ????? 00010 11", VDOT_R3, vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 001 ????? 00010 11", VDOT_R3, vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 001 ????? 00010 11", VDOT_R3, vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 101 ????? 00010 11", VDOT_R3, vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 101 ????? 00010 11", VDOT_R3, vdot_accumulate);
++  def_INSTR_IDTAB("101100? ????? ????? 110 ????? 00010 11", VDOT_R3, vdot_overwrite);
++  def_INSTR_IDTAB("101101? ????? ????? 110 ????? 00010 11", VDOT_R3, vdot_accumulate);
+   def_INSTR_IDTAB("??????? ????? ????? ??? ????? 10101 ??", OP_V  , OP_V);
+ #endif // CONFIG_RVV
+ #ifdef CONFIG_RV_AME
+diff --git a/src/isa/riscv64/instr/rvv/decode.h b/src/isa/riscv64/instr/rvv/decode.h
+--- a/src/isa/riscv64/instr/rvv/decode.h
++++ b/src/isa/riscv64/instr/rvv/decode.h
+@@ -44,6 +44,17 @@
+     EX(0x0, vopi) EX(0x1, vopf) EX(0x2, vopm) EX(0x3, vopi) EX(0x4, vopi) EX(0x5, vopf) EX(0x6, vopm) IDEX(0x7, vsetvl, vsetvl)
+   }
+   */
++}
++
++/* The custom W forms use integer coefficients, including signed simm5. */
++static inline def_DHelper(VDOT_R3) {
++  decode_op_r(s, id_src1, s->isa.instr.v_opv.v_vs1, true);
++  decode_op_r(s, id_src2, s->isa.instr.v_opv.v_vs2, true);
++  decode_op_r(s, id_dest, s->isa.instr.v_opv.v_vd, false);
++  const unsigned form = s->isa.instr.v_opv.v_funct3;
++  s->src_vmode = form == 5 ? SRC_VX : form == 6 ? SRC_VI : SRC_VV;
++  s->v_width = 1 << vtype->vsew;
++  s->vm = s->isa.instr.v_opv.v_vm;
+ }
+ 
+ static inline def_DHelper(vfunary0_dispatch) {
+diff --git a/src/isa/riscv64/instr/rvv/vcompute.h b/src/isa/riscv64/instr/rvv/vcompute.h
+--- a/src/isa/riscv64/instr/rvv/vcompute.h
++++ b/src/isa/riscv64/instr/rvv/vcompute.h
+@@ -21,6 +21,14 @@
+ 
+ def_EHelper(vadd) {
+   ARITH(ADD, SIGNED)
++}
++
++def_EHelper(vdot_overwrite) {
++  vdot_instr(s, VDOT_OVERWRITE);
++}
++
++def_EHelper(vdot_accumulate) {
++  vdot_instr(s, VDOT_ACCUMULATE);
+ }
+ 
+ def_EHelper(vsub) {
+diff --git a/src/isa/riscv64/instr/rvv/vcompute_impl.c b/src/isa/riscv64/instr/rvv/vcompute_impl.c
+--- a/src/isa/riscv64/instr/rvv/vcompute_impl.c
++++ b/src/isa/riscv64/instr/rvv/vcompute_impl.c
+@@ -19,6 +19,7 @@
+ #ifdef CONFIG_RVV
+ 
+ #include "vcompute_impl.h"
++#include "vdot.h"
+ #include <cpu/cpu.h>
+ #include <rtl/fp.h>
+ #include "vcommon.h"
+@@ -1011,6 +1012,116 @@
+   vp_set_dirty();
+ }
+ 
++#include "vdot_r3_impl.h"
++
++void vdot_instr(Decode *s, VdotMode mode) {
++  const unsigned form = s->isa.instr.v_opv.v_funct3;
++  if (form == 0 || form == 1 || form == 5 || form == 6) {
++    vdot_r3_instr(s, mode, form);
++    return;
++  }
++  vector_vvv_check(s, s->src_vmode == SRC_VV);
++  check_vstart_exception(s);
++
++  const unsigned vsew = vtype->vsew;
++  const unsigned vlmul = vtype->vlmul;
++  if (vsew > 3 || vlmul == 4) {
++    longjmp_exception(EX_II);
++  }
++  if (check_vstart_ignore(s)) {
++    vp_set_dirty();
++    return;
++  }
++
++  // Descriptor sizes in bytes for SEW 8, 16, 32 and 64.
++  static const uint8_t group_bytes[] = {16, 2, 4, 8};
++  static const uint8_t payload_bytes[] = {8, 2, 4, 8};
++  static const uint8_t result_bytes[] = {4, 2, 4, 8};
++  const int elem_bytes = 1 << vsew;
++  const int elem_bits = 8 * elem_bytes;
++  const int group_elems = group_bytes[vsew] / elem_bytes;
++  const int payload_elems = payload_bytes[vsew] / elem_bytes;
++  const int result_elems = result_bytes[vsew] / elem_bytes;
++  const int source_vl = vl->val;
++  const int vlmax = get_vlmax(vsew, vlmul);
++  rtlreg_t scalar_elem = 0;
++  if (s->src_vmode == SRC_VX) {
++    rtl_lr(s, &scalar_elem, id_src->reg, 4);
++  } else if (s->src_vmode == SRC_VI) {
++    scalar_elem = (uint64_t)(int64_t)s->isa.instr.v_opsimm.v_simm5;
++  }
++  if (elem_bits < 64) {
++    scalar_elem &= (UINT64_C(1) << elem_bits) - 1;
++  }
++  int tail_start = 0;
++
++  for (int first = 0; first < source_vl; first += group_elems) {
++    const int next = first + group_elems;
++    const int group_end = next < vlmax ? next : vlmax;
++    tail_start = group_end;
++    const int payload_end = first + payload_elems < source_vl
++                          ? first + payload_elems : source_vl;
++    rtlreg_t vs1_bytes = 0;
++    rtlreg_t vs2_bytes = 0;
++    bool selected = false;
++
++    // Read this disjoint group's inputs before writing its destination.
++    for (int idx = first; idx < payload_end; idx++) {
++      if (s->vm == 0 && get_mask(0, idx) == 0) {
++        continue;
++      }
++      rtlreg_t vs1_elem, vs2_elem;
++      if (s->src_vmode == SRC_VV) {
++        get_vreg(id_src->reg, idx, &vs1_elem, vsew, vlmul, 0, 0);
++      } else {
++        vs1_elem = scalar_elem;
++      }
++      get_vreg(id_src2->reg, idx, &vs2_elem, vsew, vlmul, 0, 0);
++      const int shift = (idx - first) * elem_bits;
++      vs1_bytes |= vs1_elem << shift;
++      vs2_bytes |= vs2_elem << shift;
++      selected = true;
++    }
++    if (!selected) {
++      if (RVV_AGNOSTIC && vtype->vma) {
++        for (int idx = first; idx < group_end; idx++) {
++          set_vreg(id_dest->reg, idx, UINT64_MAX, vsew, vlmul, 0);
++        }
++      }
++      continue;
++    }
++
++    const int result_end = first + result_elems < group_end
++                         ? first + result_elems : group_end;
++    rtlreg_t old = 0;
++    if (mode == VDOT_ACCUMULATE) {
++      for (int idx = first; idx < result_end; idx++) {
++        rtlreg_t old_elem;
++        get_vreg(id_dest->reg, idx, &old_elem, vsew, vlmul, 0, 0);
++        old |= old_elem << ((idx - first) * elem_bits);
++      }
++    }
++    const unsigned pairs = (payload_end - first) * elem_bytes;
++    const int32_t dot = vdot_signed_bytes(vs2_bytes, vs1_bytes, pairs, UINT8_MAX);
++    const rtlreg_t result = old + (uint64_t)(int64_t)dot;
++    for (int idx = first; idx < group_end; idx++) {
++      const rtlreg_t elem = idx < result_end ? result >> ((idx - first) * elem_bits) : 0;
++      set_vreg(id_dest->reg, idx, elem, vsew, vlmul, 0);
++    }
++  }
++
++  // Include the physical tail above VLMAX for fractional LMUL.
++  if (RVV_AGNOSTIC && vtype->vta) {
++    const int physical_end = get_vlen_max(vsew, vlmul, 0);
++    for (int idx = tail_start; idx < physical_end; idx++) {
++      set_vreg(id_dest->reg, idx, UINT64_MAX, vsew, vlmul, 0);
++    }
++  }
++  rtl_li(s, s0, 0);
++  vcsr_write(IDXVSTART, s0);
++  vp_set_dirty();
++}
++
+ /**
+  * this function only handle vrgather and vslide instruction, other instructions are handled in arithmetic_instr
+  * because the illegal instruction exception is handled in vcompute.h for vrgather and vslide instruction
+diff --git a/src/isa/riscv64/instr/rvv/vcompute_impl.h b/src/isa/riscv64/instr/rvv/vcompute_impl.h
+--- a/src/isa/riscv64/instr/rvv/vcompute_impl.h
++++ b/src/isa/riscv64/instr/rvv/vcompute_impl.h
+@@ -79,6 +79,11 @@
+ void fp_set_dirty();
+ void vp_set_dirty();
+ void arithmetic_instr(int opcode, int is_signed, int widening, int narrow, int dest_mask, Decode *s);
++typedef enum {
++  VDOT_OVERWRITE,
++  VDOT_ACCUMULATE,
++} VdotMode;
++void vdot_instr(Decode *s, VdotMode mode);
+ void permutaion_instr(int opcode, Decode *s);
+ void floating_arithmetic_instr(int opcode, int is_signed, int widening, int dest_mask, Decode *s);
+ void mask_instr(int opcode, Decode *s);
+@@ -133,4 +138,4 @@
+ 
+ #endif // __RISCV64_VCOMPUTE_IMPL_H__
+ 
+-#endif // CONFIG_RVV
+\ No newline at end of file
++#endif // CONFIG_RVV
+diff --git a/src/isa/riscv64/instr/rvv/vdot.h b/src/isa/riscv64/instr/rvv/vdot.h
+new file mode 100644
+--- /dev/null
++++ b/src/isa/riscv64/instr/rvv/vdot.h
+@@ -0,0 +1,27 @@
++#ifndef __RISCV64_VDOT_H__
++#define __RISCV64_VDOT_H__
++
++#include <stdint.h>
++
++// Inputs contain at most eight signed byte pairs. The return value is exact.
++static inline int32_t vdot_signed_bytes(uint64_t vs2, uint64_t vs1,
++                                       unsigned pairs, uint8_t selected) {
++  int32_t dot = 0;
++  for (unsigned byte = 0; byte < pairs; byte++) {
++    if ((selected & (1U << byte)) == 0) {
++      continue;
++    }
++    int32_t lhs = (vs2 >> (byte * 8)) & 0xff;
++    int32_t rhs = (vs1 >> (byte * 8)) & 0xff;
++    if (lhs & 0x80) lhs -= 0x100;
++    if (rhs & 0x80) rhs -= 0x100;
++    dot += lhs * rhs;
++  }
++  return dot;
++}
++
++static inline uint32_t vdot_u8x4_accumulate(uint32_t vs2, uint32_t vs1, uint32_t old_vd) {
++  return old_vd + (uint32_t)vdot_signed_bytes(vs2, vs1, 4, UINT8_MAX);
++}
++
++#endif
+diff --git a/src/isa/riscv64/instr/rvv/vdot_r3_impl.h b/src/isa/riscv64/instr/rvv/vdot_r3_impl.h
+new file mode 100644
+--- /dev/null
++++ b/src/isa/riscv64/instr/rvv/vdot_r3_impl.h
+@@ -0,0 +1,165 @@
++#ifndef __RISCV64_VDOT_R3_IMPL_H__
++#define __RISCV64_VDOT_R3_IMPL_H__
++
++/* Included after the shared RVV checks. Existing VV/VX/VI keep their r2 path. */
++static void vdot_r3_check_group(unsigned reg, unsigned registers) {
++  if (reg >= 32 || reg + registers > 32 || (reg & (registers - 1))) {
++    longjmp_exception(EX_II);
++  }
++}
++
++static void vdot_r3_snapshot(unsigned reg, uint8_t *bytes, unsigned count) {
++  const unsigned register_bytes = VLEN / 8;
++  for (unsigned i = 0; i < count; i++) {
++    rtlreg_t value;
++    get_vreg(reg + i / register_bytes, i % register_bytes, &value, 0, 0, 0, 0);
++    bytes[i] = value;
++  }
++}
++
++static int32_t vdot_r3_signed_byte(uint8_t value) {
++  return value < 128 ? value : (int32_t)value - 256;
++}
++
++static uint64_t vdot_r3_read_field(const uint8_t *bytes, unsigned width) {
++  uint64_t value = 0;
++  for (unsigned i = 0; i < width; i++) {
++    value |= (uint64_t)bytes[i] << (8 * i);
++  }
++  return value;
++}
++
++static void vdot_r3_write_field(uint8_t *bytes, unsigned width, uint64_t value) {
++  for (unsigned i = 0; i < width; i++) {
++    bytes[i] = value >> (8 * i);
++  }
++}
++
++static void vdot_r3_instr(Decode *s, VdotMode mode, unsigned form) {
++  const bool reduction = form == 0;
++  const bool vector_coefficient = reduction || form == 1;
++  require_vector(true);
++  check_vstart_exception(s);
++  const unsigned vsew = vtype->vsew;
++  const unsigned vlmul = vtype->vlmul;
++  if (vsew > 3 || vlmul == 4 || (!reduction && (vsew == 3 || vlmul == 3))) {
++    longjmp_exception(EX_II);
++  }
++  const unsigned elem_bytes = 1U << vsew;
++  const unsigned registers = vlmul < 4 ? 1U << vlmul : 1;
++  const unsigned wide_registers = vlmul < 4 ? registers * 2 : 1;
++  const unsigned dest_registers = reduction ? 1 : registers;
++  const unsigned source_registers = reduction ? registers : wide_registers;
++  vdot_r3_check_group(id_dest->reg, dest_registers);
++  vdot_r3_check_group(id_src2->reg, source_registers);
++  if (vector_coefficient) {
++    vdot_r3_check_group(id_src->reg, registers);
++  }
++  if (!reduction) {
++    require_vm(s);
++    /* Narrowing permits only the low destination part of the wide source. */
++    if (id_dest->reg != id_src2->reg) {
++      require_noover(id_dest->reg, registers, id_src2->reg, wide_registers);
++    }
++    /* Only explicit sources have conflicting EEWs. Old vd is exempt. */
++    if (vector_coefficient) {
++      require_noover(id_src->reg, registers, id_src2->reg, wide_registers);
++    }
++  }
++  const unsigned vlmax = get_vlmax(vsew, vlmul);
++  if (vlmax == 0 || vl->val > vlmax) {
++    longjmp_exception(EX_II);
++  }
++  const unsigned source_vl = vl->val;
++  if (source_vl == 0) {
++    vp_set_dirty();
++    return;
++  }
++
++  /* At most eight physical registers, including fractional-register tails. */
++  uint8_t source[VLEN], coefficient[VLEN], old[VLEN], result[VLEN], mask[VLEN];
++  const unsigned register_bytes = VLEN / 8;
++  const unsigned physical_bytes = dest_registers * register_bytes;
++  const unsigned logical_bytes = vlmax * elem_bytes;
++  vdot_r3_snapshot(id_src2->reg, source, source_registers * register_bytes);
++  vdot_r3_snapshot(id_dest->reg, old, physical_bytes);
++  for (unsigned i = 0; i < physical_bytes; i++) result[i] = old[i];
++  for (unsigned i = 0; i < vlmax; i++) mask[i] = s->vm || get_mask(0, i);
++  if (vector_coefficient) {
++    vdot_r3_snapshot(id_src->reg, coefficient, registers * register_bytes);
++  } else {
++    rtlreg_t scalar = 0;
++    if (form == 5) {
++      rtl_lr(s, &scalar, id_src->reg, 4);
++    } else {
++      scalar = (uint64_t)(int64_t)s->isa.instr.v_opsimm.v_simm5;
++    }
++    for (unsigned i = 0; i < logical_bytes; i++) {
++      coefficient[i] = scalar >> (8 * (i % elem_bytes));
++    }
++  }
++
++  const unsigned span = vsew == 0 ? 16 : elem_bytes;
++  const unsigned payload = vsew == 0 ? 8 : elem_bytes;
++  int64_t total = 0;
++  for (unsigned base = 0; base < logical_bytes; base += span) {
++    const unsigned remaining = logical_bytes - base;
++    const unsigned group_bytes = remaining < span ? remaining : span;
++    const unsigned pairs = group_bytes < payload ? group_bytes : payload;
++    bool selected = false;
++    int64_t dot = 0;
++    for (unsigned j = 0; j < pairs; j++) {
++      const unsigned k = base + j;
++      const unsigned element = k / elem_bytes;
++      if (element >= source_vl || !mask[element]) continue;
++      const int32_t rhs = vdot_r3_signed_byte(coefficient[k]);
++      if (reduction) {
++        dot += vdot_r3_signed_byte(source[k]) * rhs;
++      } else {
++        const unsigned offset = 2 * elem_bytes * element + k % elem_bytes;
++        dot += vdot_r3_signed_byte(source[offset]) * rhs;
++        dot += vdot_r3_signed_byte(source[offset + elem_bytes]) * rhs;
++      }
++      selected = true;
++    }
++    if (reduction) {
++      /* Keep exact contributions: e16 +32768 must not become -32768. */
++      total += dot;
++      continue;
++    }
++    if (base / elem_bytes >= source_vl) {
++      if (RVV_AGNOSTIC && vtype->vta) {
++        for (unsigned j = 0; j < group_bytes; j++) result[base + j] = 0xff;
++      }
++    } else if (!selected) {
++      if (RVV_AGNOSTIC && vtype->vma) {
++        for (unsigned j = 0; j < group_bytes; j++) result[base + j] = 0xff;
++      }
++    } else {
++      const unsigned nominal_width = vsew == 0 ? 4 : elem_bytes;
++      const unsigned width = group_bytes < nominal_width ? group_bytes : nominal_width;
++      const uint64_t seed = mode == VDOT_ACCUMULATE
++                          ? vdot_r3_read_field(old + base, width) : 0;
++      for (unsigned j = 0; j < group_bytes; j++) result[base + j] = 0;
++      vdot_r3_write_field(result + base, width, seed + (uint64_t)dot);
++    }
++  }
++  if (reduction) {
++    const unsigned width = elem_bytes < 4 ? 4 : elem_bytes;
++    const uint64_t seed = mode == VDOT_ACCUMULATE ? vdot_r3_read_field(old, width) : 0;
++    vdot_r3_write_field(result, width, seed + (uint64_t)total);
++    if (RVV_AGNOSTIC && vtype->vta) {
++      for (unsigned i = width; i < physical_bytes; i++) result[i] = 0xff;
++    }
++  } else if (RVV_AGNOSTIC && vtype->vta) {
++    for (unsigned i = logical_bytes; i < physical_bytes; i++) result[i] = 0xff;
++  }
++  for (unsigned i = 0; i < physical_bytes; i++) {
++    set_vreg(id_dest->reg + i / register_bytes, i % register_bytes, result[i], 0, 0, 0);
++  }
++  rtl_li(s, s0, 0);
++  vcsr_write(IDXVSTART, s0);
++  vp_set_dirty();
++}
++
++#endif
+diff --git a/src/isa/riscv64/local-include/encoding.h b/src/isa/riscv64/local-include/encoding.h
+--- a/src/isa/riscv64/local-include/encoding.h
++++ b/src/isa/riscv64/local-include/encoding.h
+@@ -1595,6 +1595,34 @@
+ #define MASK_VADD_VV 0xfc00707f
+ #define MATCH_VADD_VX 0x4057
+ #define MASK_VADD_VX 0xfc00707f
++#define MATCH_VDOT_VV 0xb000200b
++#define MASK_VDOT_VV 0xfc00707f
++#define MATCH_VDOTACC_VV 0xb400200b
++#define MASK_VDOTACC_VV 0xfc00707f
++#define MATCH_VDOT_VX 0xb000400b
++#define MASK_VDOT_VX 0xfc00707f
++#define MATCH_VDOTACC_VX 0xb400400b
++#define MASK_VDOTACC_VX 0xfc00707f
++#define MATCH_VDOT_VI 0xb000300b
++#define MASK_VDOT_VI 0xfc00707f
++#define MATCH_VDOTACC_VI 0xb400300b
++#define MASK_VDOTACC_VI 0xfc00707f
++#define MATCH_VDOT_VS 0xb000000b
++#define MASK_VDOT_VS 0xfc00707f
++#define MATCH_VDOTACC_VS 0xb400000b
++#define MASK_VDOTACC_VS 0xfc00707f
++#define MATCH_VDOT_WV 0xb000100b
++#define MASK_VDOT_WV 0xfc00707f
++#define MATCH_VDOTACC_WV 0xb400100b
++#define MASK_VDOTACC_WV 0xfc00707f
++#define MATCH_VDOT_WX 0xb000500b
++#define MASK_VDOT_WX 0xfc00707f
++#define MATCH_VDOTACC_WX 0xb400500b
++#define MASK_VDOTACC_WX 0xfc00707f
++#define MATCH_VDOT_WI 0xb000600b
++#define MASK_VDOT_WI 0xfc00707f
++#define MATCH_VDOTACC_WI 0xb400600b
++#define MASK_VDOTACC_WI 0xfc00707f
+ #define MATCH_VAESDF_VS 0xa600a077
+ #define MASK_VAESDF_VS 0xfe0ff07f
+ #define MATCH_VAESDF_VV 0xa200a077
+@@ -3578,6 +3606,20 @@
+ DECLARE_INSN(vadd_vi, MATCH_VADD_VI, MASK_VADD_VI)
+ DECLARE_INSN(vadd_vv, MATCH_VADD_VV, MASK_VADD_VV)
+ DECLARE_INSN(vadd_vx, MATCH_VADD_VX, MASK_VADD_VX)
++DECLARE_INSN(vdot_vv, MATCH_VDOT_VV, MASK_VDOT_VV)
++DECLARE_INSN(vdotacc_vv, MATCH_VDOTACC_VV, MASK_VDOTACC_VV)
++DECLARE_INSN(vdot_vx, MATCH_VDOT_VX, MASK_VDOT_VX)
++DECLARE_INSN(vdotacc_vx, MATCH_VDOTACC_VX, MASK_VDOTACC_VX)
++DECLARE_INSN(vdot_vi, MATCH_VDOT_VI, MASK_VDOT_VI)
++DECLARE_INSN(vdotacc_vi, MATCH_VDOTACC_VI, MASK_VDOTACC_VI)
++DECLARE_INSN(vdot_vs, MATCH_VDOT_VS, MASK_VDOT_VS)
++DECLARE_INSN(vdotacc_vs, MATCH_VDOTACC_VS, MASK_VDOTACC_VS)
++DECLARE_INSN(vdot_wv, MATCH_VDOT_WV, MASK_VDOT_WV)
++DECLARE_INSN(vdotacc_wv, MATCH_VDOTACC_WV, MASK_VDOTACC_WV)
++DECLARE_INSN(vdot_wx, MATCH_VDOT_WX, MASK_VDOT_WX)
++DECLARE_INSN(vdotacc_wx, MATCH_VDOTACC_WX, MASK_VDOTACC_WX)
++DECLARE_INSN(vdot_wi, MATCH_VDOT_WI, MASK_VDOT_WI)
++DECLARE_INSN(vdotacc_wi, MATCH_VDOTACC_WI, MASK_VDOTACC_WI)
+ DECLARE_INSN(vaesdf_vs, MATCH_VAESDF_VS, MASK_VAESDF_VS)
+ DECLARE_INSN(vaesdf_vv, MATCH_VAESDF_VV, MASK_VAESDF_VV)
+ DECLARE_INSN(vaesdm_vs, MATCH_VAESDM_VS, MASK_VAESDM_VS)
+diff --git a/src/isa/riscv64/local-include/trapinfo.h b/src/isa/riscv64/local-include/trapinfo.h
+--- a/src/isa/riscv64/local-include/trapinfo.h
++++ b/src/isa/riscv64/local-include/trapinfo.h
+@@ -23,6 +23,7 @@
+     word_t tval;
+     word_t tval2;
+     word_t tinst;
++    bool zero_illegal_inst_tval;
+ } trap_info_t;
+ 
+ void clear_trapinfo();
+diff --git a/src/isa/riscv64/system/intr.c b/src/isa/riscv64/system/intr.c
+--- a/src/isa/riscv64/system/intr.c
++++ b/src/isa/riscv64/system/intr.c
+@@ -70,6 +70,10 @@
+   return (is_intr && mode==1) ? (base + (cause_no << 2)) : base;
+ }
+ 
++static word_t illegal_inst_tval(void) {
++  return cpu.trapInfo.zero_illegal_inst_tval ? 0 : MUXDEF(CONFIG_TVAL_EX_II, cpu.instr, 0);
++}
++
+ word_t raise_intr(word_t NO, vaddr_t epc) {
+   Logti("raise intr cause NO: %ld, epc: %lx\n", NO, epc);
+ #ifdef CONFIG_DIFFTEST_REF_SPIKE
+@@ -191,7 +195,7 @@
+ #endif // CONFIG_RV_SDTRIG
+         break;
+       case EX_II:
+-        vstval->val = MUXDEF(CONFIG_TVAL_EX_II, cpu.instr, 0);
++        vstval->val = illegal_inst_tval();
+         break;
+       default: vstval->val = 0;
+     }
+@@ -230,7 +234,7 @@
+       case EX_IGPF: case EX_LGPF: case EX_SGPF:
+         break;
+       case EX_II: case EX_VI:
+-        stval->val = MUXDEF(CONFIG_TVAL_EX_II, cpu.instr, 0);
++        stval->val = illegal_inst_tval();
+         IFDEF(CONFIG_RVH, htval->val = 0);
+         IFDEF(CONFIG_RVH, htinst->val = 0);
+         break;
+@@ -286,7 +290,7 @@
+       case EX_IGPF: case EX_LGPF: case EX_SGPF:
+         break;
+       case EX_II: case EX_VI:
+-        mtval->val = MUXDEF(CONFIG_TVAL_EX_II, cpu.instr, 0);
++        mtval->val = illegal_inst_tval();
+         IFDEF(CONFIG_RVH, mtval2->val = 0);
+         IFDEF(CONFIG_RVH, mtinst->val = 0);
+         break;

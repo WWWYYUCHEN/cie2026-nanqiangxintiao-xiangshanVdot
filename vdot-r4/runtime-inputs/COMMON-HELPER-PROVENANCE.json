@@ -1,0 +1,105 @@
+{
+  "actual_A_B_all_11_byte_identical": true,
+  "files": [
+    {
+      "path": "chisel_db.cpp",
+      "type": "file",
+      "mode": "0o664",
+      "bytes": 44793,
+      "sha256": "f4d958e074cdce7136818c2560546bf005c6ec7f73fcd4ef623fd97abd3f5411",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "chisel_db.h",
+      "type": "file",
+      "mode": "0o664",
+      "bytes": 314,
+      "sha256": "2fb4299d97cc51f30ecf7b7fb70914e4a89f885a8f340e082dbfd9e7dcd9d06c",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "constantin.cpp",
+      "type": "file",
+      "mode": "0o664",
+      "bytes": 14558,
+      "sha256": "bf43f99024862ace41da21363d3102b36a8ee3fd336ac7bebc2482627de3241b",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "constantin.hpp",
+      "type": "file",
+      "mode": "0o664",
+      "bytes": 67,
+      "sha256": "521dce149f13c0f8dc37e0a3644d24592e58672e944519fde64d1194e289f36d",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "constantin.txt",
+      "type": "file",
+      "mode": "0o664",
+      "bytes": 611,
+      "sha256": "a1fd1d4de05919fec0257bacb550a3622c0f4ec2373e5cf230fc4233fb98c1bf",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/DifftestMacros.v",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 81,
+      "sha256": "788bca28e23e84894e29a6ac81ac59674f676185f987bd6bd47b2763522ada8c",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/diffstate.h",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 8446,
+      "sha256": "6a2ce3ab51893908f74452522ab03c553cf7fa7e8aa25f74ea84d79aa45f044d",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/difftest-dpic.cpp",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 38312,
+      "sha256": "33f5f40ca469758b750d4961a30ce8f853f73cc1b5ec6443015e33d9cbac3568",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/difftest-dpic.h",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 13566,
+      "sha256": "2c2fc74844cf0ee3fb3b5ed47ee1ee7dcab6a61a84d9af183478b20fbe547718",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/difftest-query.h",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 150906,
+      "sha256": "42bc4a827a8ef7913f247266e3a80d5dfc0948804b7713e3b274e93e3d835d00",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    },
+    {
+      "path": "generated-src/difftest_profile.json",
+      "type": "file",
+      "mode": "0o644",
+      "bytes": 15643,
+      "sha256": "923a1710ea1519a74b20e0d23dc40a7cfef593043acbe5d17b68a0f863fa4398",
+      "home_path_pattern": false,
+      "secret_pattern": false
+    }
+  ],
+  "scope": "Eleven original generated collateral inputs, not a claim of regenerated native outputs"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "vdot-r4-build-evidence-layout/1",
+  "required_model_phases": [
+    "elaboration",
+    "compile"
+  ],
+  "reference_phases": [
+    "configure",
+    "softfloat",
+    "compile"
+  ],
+  "phase_members": [
+    "argv.json",
+    "env.json",
+    "stdout",
+    "stderr",
+    "time",
+    "exit.json",
+    "resources.jsonl"
+  ],
+  "required_model_inputs": [
+    "PLAN.json",
+    "OWNER-LEASE.private.json",
+    "RESOURCE-POLICY.json",
+    "source-before.json",
+    "helpers-restored.json"
+  ],
+  "per_stage": [
+    "source-after.json",
+    "helpers.json",
+    "resolution-inputs.json"
+  ],
+  "outputs": [
+    "GENERATED-RTL.json",
+    "PRODUCTS.json",
+    "MODEL-COMPILER-ARGV.jsonl",
+    "source-final.json",
+    "tool-final.json",
+    "RESULT.json"
+  ],
+  "failure_policy": "first nonzero/guard/input drift aborts; original outputs and failure artifacts retained; no automatic cleanup",
+  "source_of_time": "GNU time -v plus explicit UTC+8 stage records",
+  "native_qualification_not_implied": true
+}

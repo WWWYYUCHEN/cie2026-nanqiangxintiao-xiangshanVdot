@@ -1,0 +1,21 @@
+{
+  "status": "UPSTREAM_LOCKED_INPUT_BYTES_AND_PRIVATE_CACHE_SEED_VERIFIED",
+  "at": "2026-11-29T07:50:09.1041968+08:00",
+  "source": "fresh official Maven and GitHub upstream GET",
+  "lock_sha256": "2e9e9c3bcac87b4767cc15d29bb73badfb0970c2c569945a949e1e77c703c123",
+  "bytes": 184890901.0,
+  "native_input_result": {
+    "complete_native_environment": false,
+    "files": 360,
+    "installed_packages": 0,
+    "native_builds": 0,
+    "status": "PINNED_BUILD_INPUT_BYTES_VERIFIED"
+  },
+  "coursier_seed": {
+    "builds": 0,
+    "files": 357,
+    "network_GETs": 0,
+    "optional_tool_archives_required": false,
+    "status": "LOCKED_MAVEN_INPUTS_SEEDED"
+  }
+}

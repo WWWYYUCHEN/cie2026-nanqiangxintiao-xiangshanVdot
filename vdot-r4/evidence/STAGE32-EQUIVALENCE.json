@@ -1,0 +1,75 @@
+{
+  "schema": "vdot-r4-stage32-equivalence-overview/1",
+  "status": "PASS_INDEPENDENT_ALL266_SCOPED519_STAGE32_AND_COUNTER",
+  "scope": {
+    "legal_IDs": 266,
+    "candidates": 519,
+    "candidate_AB_endpoints": 1038,
+    "ordered_controls": 4,
+    "original_timing_receipts": 126
+  },
+  "per_ID": {
+    "path": "STAGE32-PER-ID.tsv",
+    "sha256": "cd572c6eabcfaa6d2f63e597e4a4dc9cd2ce76fe944092e8f851581e61b6399c",
+    "rows": 266
+  },
+  "original_members": {
+    "complete32.request.json": {
+      "sha256": "e3e2f0f909f5d223a9c5912f9aec9e50827e7a40126199436f22bad7927820d8",
+      "bytes": 38615
+    },
+    "complete32.actual.json": {
+      "sha256": "8f6b0de517ec61fea7e362e46f07aa38fcaf851567bad45bf093d30b6dd0048c",
+      "bytes": 443738
+    },
+    "BOUNDARY-REVIEW-ACTUAL.json": {
+      "sha256": "d9b3e04f3f6eb4ade0bf32e655ab3155a2e76a287497e73b408dbbb7cca8572b",
+      "bytes": 2843
+    },
+    "ORDERING.json": {
+      "sha256": "42338867f783b5cc802958912ab29d18587001bf32c88aecc978be6592dc89fc",
+      "bytes": 7280
+    }
+  },
+  "original_manifest_sha256": "642abd78dec3eb7935904ee480798c9f27b6bcc638a5b1c7a3ca07a41509fb76",
+  "independent_certificate_original_sha256": "37d9399c2f0052f809773fc1d900d61787cc89a378208215d7e16e98d8c04c5e",
+  "independent_raw_records": 4204,
+  "active_VDOT_writebacks": 1064,
+  "emu_sha256": {
+    "A": "725f58b1c30605e1859be97a335dc928ad67f396fe6e341be79517afc0ec50db",
+    "B": "0ae07f076e9c803adba6c492f4179d3c0af7f86f0e932be50d876a633d9ea29f"
+  },
+  "reference_sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+  "counter": {
+    "quantum": {
+      "A": 1,
+      "B": 1
+    },
+    "instret_delta_offset": 0,
+    "positive_windows": 48,
+    "expected_BAD": 2
+  },
+  "standard_NEMU": {
+    "IDs": 266,
+    "candidates": 1075,
+    "guest_instructions": 413131
+  },
+  "assets": {
+    "stage32-certificate": {
+      "name": "vdot-r4-stage32-certificate-v1.zip",
+      "bytes": 46296,
+      "sha256": "c8b8b6b967b15bfaabb4649e85f41b110e5a0821a8cdab9f95a892925c0fce04"
+    },
+    "stage32-counter-nemu": {
+      "name": "vdot-r4-counter4-nemu1075-supplement-v1.zip",
+      "bytes": 2321258,
+      "sha256": "0e5a01a485e9a7fccfc879186c246bcf7ef55bef22b6a615a0ea8f00e41cfeae"
+    }
+  },
+  "independent_certificate_public_projection": {
+    "path": "STAGE32-INDEPENDENT-CERTIFICATE.json",
+    "sha256": "f3291481f4b0a594421cfc1aa6dc93d096dd626c68125319a28a9b82ec49f756",
+    "bytes": 3580,
+    "projection": "operator path prefix only"
+  }
+}

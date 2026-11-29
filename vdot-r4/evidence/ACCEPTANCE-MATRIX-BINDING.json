@@ -1,0 +1,11 @@
+{
+  "owner_original_sha256": "be30510031c624a3fba61d2372f7ae71f5c46ab4b23f3e81f99afe3ce12e5d92",
+  "exact_copy": true,
+  "static_configurations": 266,
+  "AB_active_profile_rows": 1596,
+  "CLI_active_profile_rows": 798,
+  "direct_reference_RVV_rows": 1075,
+  "linked_core_candidate_targets": 519,
+  "new_records_added_to_existing_acceptance": 0,
+  "owner": "main-independent-evidence-link-audit"
+}

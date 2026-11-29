@@ -1,0 +1,12 @@
+{
+  "HEAD": "4bcc74192fa3a7acdbbd4057c34e56a7aeade9ba",
+  "tree": "c174d65d447a1bab21c67680b1b232cd36ec1f73",
+  "canonical_archive_sha256": "4a56971a8fe96534ddbf4579f55fdb12f0b8aa88348042579fbd880a0f04f977",
+  "original_repository_pins": 125,
+  "postimages": 17,
+  "difftest_resources": 124,
+  "native_filesystem_eligible": false,
+  "windows_link_index_representation": true,
+  "formal_source_C": null,
+  "Linux_symlink_preparation_pending": true
+}

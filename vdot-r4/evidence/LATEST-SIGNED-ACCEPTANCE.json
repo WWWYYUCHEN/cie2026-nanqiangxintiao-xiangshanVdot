@@ -1,0 +1,37 @@
+{
+  "observed_at_utc8": "2026-11-29T05:12:28.800+08:00",
+  "architectural_functional_gate": "PASS_PHASE2_312_ARCH_FUNCTIONAL_GATE",
+  "owner_verify_receipt_sha256": "e03ef9a95eb4cce29697949ca01cdf5cc1870d70d110b2b7277c0e899781e096",
+  "owner_gate_sha256": "be59badee0b6b6026ab410f85839bb7d17c69ea92d4d6695e90c3cfc92053743",
+  "owner_named_increment_sha256": "1dc8bdc98f5f6ef8e74ebcc56c821aaccf5995c8badf746407dfc21079f1b459",
+  "records_each": 2062,
+  "total_AB_records": 4124,
+  "legal_IDs": 266,
+  "legal_triples_each": 798,
+  "named_cells_each": 48,
+  "raw_CSR_fields": 57736,
+  "B_entity": {
+    "status": "PASS_CURRENT_B_ENTITY_GOAL",
+    "original_acceptance_sha256": "282e5aaf459fbed1207bc9b35c68aa439fede729350aa54ec6856f124e16f906",
+    "accepted_probes": 7,
+    "physical_writes": {
+      "VFEX0": 555,
+      "VFEX2": 659
+    },
+    "retired_by_lane": {
+      "VFEX0": 539,
+      "VFEX2": 649
+    },
+    "cancelled_physical_by_lane": {
+      "VFEX0": 16,
+      "VFEX2": 10
+    },
+    "same_edge_writes": 6,
+    "no_new_emu_run_by_release_line": true
+  },
+  "final_performance_and_documents_not_accepted": true,
+  "formal_source_C": null,
+  "formal_submission_S": null,
+  "formal_complete_AB_acceptance_times": null,
+  "global_Goal_complete": false
+}

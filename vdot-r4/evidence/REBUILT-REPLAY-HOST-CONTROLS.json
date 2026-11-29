@@ -1,0 +1,21 @@
+{
+  "schema": "vdot-r4-rebuilt-replay-host-controls/1",
+  "tool_sha256": "370bb8310d4a12fc22909d5d2045598fb0c3a853d7cdbadc439bf709c09d527a",
+  "signed_packet_manifest_sha256": "dbf810bb72260dc876e2e45163c67c27ac06e8b575d7c4839672ca3ad7f7cd9d",
+  "legal_ids": 266,
+  "arithmetic_image_rows": 828,
+  "profile_selection": [
+    "positive",
+    "negative",
+    "boundary"
+  ],
+  "qualification_controls_rejected": [
+    "wrong role",
+    "emu drift",
+    "source drift",
+    "reference compile receipt drift"
+  ],
+  "mocked_reference_identity_in_controls": true,
+  "native_builds": 0,
+  "new_full_core_runs": 0
+}

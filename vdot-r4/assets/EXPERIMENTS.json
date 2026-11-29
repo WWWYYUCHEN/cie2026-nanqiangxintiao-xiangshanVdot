@@ -1,0 +1,33 @@
+{
+  "tag": "vdot-r4",
+  "assets": [
+    {
+      "name": "vdot-wide-fragments-r4-r1.tar.gz",
+      "id": 806279843,
+      "size": 1136161,
+      "digest": "sha256:43f7fb55d7618eff0330c5a1cf229c6e64d19316a1e3896ca1a49ec3f0ebe5f4",
+      "purpose": "宽源分片与结果装配的 Chisel 组件复现实验"
+    },
+    {
+      "name": "vdot-stage1-evidence.zip",
+      "id": 806287414,
+      "size": 40300205,
+      "digest": "sha256:318f3af637b4fdc683810b75f2e7b2c2485ad9a9d1de764d0116bfea50fb25e5",
+      "purpose": "第一阶段原报告、执行记录、原始波形与复跑附件"
+    },
+    {
+      "name": "pair05-public-replay-min-v1.zip",
+      "id": 806289684,
+      "size": 4671204,
+      "digest": "sha256:32a9f399da4f36e971995bc031b93176870fecff417e29d301cb1c4d69d5c8da",
+      "purpose": "完整 VDOT FU 的物理对照脚本、固定输入与报告"
+    },
+    {
+      "name": "pair05-routed-checkpoints-v1.tar.gz",
+      "id": 806289932,
+      "size": 18551771,
+      "digest": "sha256:bda087ec2b41e3bed3f087c3fd867c136566b0ca8866e5945a69333ce8e12441",
+      "purpose": "两版布线后网表、SPEF、约束与原证据散列"
+    }
+  ]
+}

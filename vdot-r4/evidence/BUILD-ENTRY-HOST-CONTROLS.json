@@ -1,0 +1,19 @@
+{
+  "start_utc8": "2026-11-29T06:31:35.237+08:00",
+  "end_utc8": "2026-11-29T06:31:45.123+08:00",
+  "status": "HOST_REPAIR_INTERFACE_CONTROLS_PASS",
+  "scratch_source_HEAD": "4bcc74192fa3a7acdbbd4057c34e56a7aeade9ba",
+  "scratch_source_tree": "c174d65d447a1bab21c67680b1b232cd36ec1f73",
+  "full_source_regular_files": 20826,
+  "symlink_index_representations": 195,
+  "Linux_symlinks_qualified": false,
+  "doctor_Linux_qualification": false,
+  "effective_clang_flags_Linux_probed": false,
+  "failure_controls_are_host_Python_children": true,
+  "reference_identity_fixture_is_copied_source_and_preserved_SO": true,
+  "actual_VM_reference_source_layout_not_checked": true,
+  "new_native_builds": 0,
+  "DUT_runs": 0,
+  "VM_access": false,
+  "GitHub_writes": 0
+}

@@ -1,0 +1,78 @@
+{
+  "build_sc_required_files": [
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-dual-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 3773624,
+      "sha256": "30553f3eecae640f9929bbcdf63b7fcce27e03c86830da77f0a3be998584fccc"
+    },
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 626696,
+      "sha256": "7af2120acefa83b7299c91b99132f4087dd8ab0f7219461b9aea48ce38891e03"
+    },
+    {
+      "path": "ready-to-run/riscv64-spike-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 11206744,
+      "sha256": "706fd86ce5eeb2b807dc86951931d1b3debfb1037662fd2b3b389944730ead46"
+    }
+  ],
+  "all_retained_ready_to_run_SO": [
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-bitmap-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 626760,
+      "sha256": "2ce3b7101efc10c036907b9ae52cab45a6b03ac1902ab2c4af59d4a9c0882e8c"
+    },
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-debug-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 691608,
+      "sha256": "c23da04bc31d587ccbbe03038e544cabdab3df474c9ba41caf26ae37681df366"
+    },
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-dual-debug-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 3982504,
+      "sha256": "c9b19745cf5c9821f0e052c8fa7de50b97b6eb67203c54709c6764149a26e762"
+    },
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-dual-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 3773624,
+      "sha256": "30553f3eecae640f9929bbcdf63b7fcce27e03c86830da77f0a3be998584fccc"
+    },
+    {
+      "path": "ready-to-run/riscv64-nemu-interpreter-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 626696,
+      "sha256": "7af2120acefa83b7299c91b99132f4087dd8ab0f7219461b9aea48ce38891e03"
+    },
+    {
+      "path": "ready-to-run/riscv64-nutshell-spike-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 11192536,
+      "sha256": "011b7c297dd493eea44d453ce8bfbcf5c16ed1c3e119a96fd51c1c4fe8d6c3a7"
+    },
+    {
+      "path": "ready-to-run/riscv64-spike-so",
+      "type": "file",
+      "mode": "100644",
+      "bytes": 11206744,
+      "sha256": "706fd86ce5eeb2b807dc86951931d1b3debfb1037662fd2b3b389944730ead46"
+    }
+  ],
+  "canonical_source_SHA": "4a56971a8fe96534ddbf4579f55fdb12f0b8aa88348042579fbd880a0f04f977",
+  "scope": "Captured binary resources packaged by unchanged build.sc; retained byte-identically, not freshly source rebuilt or executed by this entry."
+}

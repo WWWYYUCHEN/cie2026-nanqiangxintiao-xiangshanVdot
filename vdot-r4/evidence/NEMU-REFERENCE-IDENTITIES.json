@@ -1,0 +1,16 @@
+{
+  "pruned_reference": {
+    "sha256": "82a3f3945be43cf4ae8f37b0e95a6438bcefbeaee731829df038e8358e84c5c1",
+    "independently_accepted_runtime_records": 1213,
+    "selected_API_and_regcpy1400_pass": true,
+    "A_B_whole_core": false
+  },
+  "production_reference": {
+    "sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+    "historical_A_B_loaded": true,
+    "historical_standalone18": true,
+    "portable_relocated_native": false,
+    "pruned_records_not_inherited": true
+  },
+  "prior_unpruned_source_only_reference_not_alias": "1e8c7e198aa4b781e85cca81fdea2466acffcb24a3cd4ce3c880b407582f9a19"
+}

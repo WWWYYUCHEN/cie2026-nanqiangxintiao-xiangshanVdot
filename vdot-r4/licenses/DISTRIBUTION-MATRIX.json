@@ -1,0 +1,128 @@
+{
+  "source": {
+    "license_families": [
+      "MulanPSL2",
+      "Apache-2.0",
+      "Berkeley BSD variants",
+      "SoftFloat BSD",
+      "nanopb zlib-style"
+    ],
+    "existing_modified_headers_preserved": true,
+    "new_project_files": [
+      {
+        "after_sha256": "716c56a4a408b1fd08c318ed1a14e4b1bc5789271eefd0d23a7ff2cf6b4f74a9",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/main/scala/xiangshan/backend/datapath/VdotVfexPortPolicy.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "70e2bb44db6dee80e4c1a0bafc3ac528b7cc8b24a74956b24bd3c28cc7791ea6",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/main/scala/xiangshan/backend/fu/VDotOpType.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "5b9fd3e2cda0fc28c6d1ad8c1ceaba419efbab04f49ab56ca40732505226863d",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/main/scala/xiangshan/backend/fu/wrapper/VDotU.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "1633b575c286d4d4affec43dc64045365263ac5f3adfe0d003bcba27ff9ae7bf",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/test/scala/xiangshan/backend/fu/wrapper/VDotAltConfigTest.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "c6101b4f40f812604881f5689095a4d40a162e50c87d5c7270fffac89b4212d2",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/test/scala/xiangshan/backend/fu/wrapper/VDotE8UTest.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "9bbdf4bbb0e1524bdb6cb7afb8fab7a6e74e154b2f87f0a58c02bb3a0be2ab56",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/test/scala/xiangshan/backend/fu/wrapper/VDotFamilyAltDecodeTest.scala",
+        "project": "selected-XiangShan"
+      },
+      {
+        "after_sha256": "b99d6117d90c38124e82476065d27b1308ff99a3525b4557250d56f582b5ec95",
+        "before_sha256": null,
+        "change": "add",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "yunsuan/src/main/scala/yunsuan/vector/VectorALU/AluMain.scala",
+        "project": "yunsuan"
+      },
+      {
+        "after_sha256": "bc40d9c1128fb7aa0ce565b92fa20b7b3dd6ce71e5ebccf18e318e52241bc62a",
+        "before_sha256": null,
+        "change": "add",
+        "classification": "VDOT implementation",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/isa/riscv64/instr/rvv/vdot.h",
+        "project": "selected-NEMU"
+      },
+      {
+        "after_sha256": "80abc2c4057cec550ed997c9999576d80ab018f842594473325b3a8a9168c967",
+        "before_sha256": null,
+        "change": "add",
+        "classification": "VDOT implementation",
+        "leading_comment_preserved": null,
+        "new_file_explicit_license_or_copyright_header": false,
+        "path": "src/isa/riscv64/instr/rvv/vdot_r3_impl.h",
+        "project": "selected-NEMU"
+      }
+    ],
+    "new_files_identity_scope": "File content and project role are recorded with the existing component declarations."
+  },
+  "generated_HDL": {
+    "original_code_bytes_preserved": true,
+    "same_source_rights_review_applies": true,
+    "no_automatic_license_inheritance_from_the_compiler_claimed": true
+  },
+  "NEMU": {
+    "prebuilt_binaries_removed": true,
+    "noncommercial_SimPoint_payload_removed": true,
+    "selected_SIMPOINT_LOG_disabled": true,
+    "original_role_archives_preserved_privately": true,
+    "public_pruned_products_built_and_model_replayed": true,
+    "public_pruned_product_evidence": "../evidence/NEMU-PRUNED-ACTUAL.json",
+    "public_pruned_reference_AB_whole_core_integration_verified": false
+  },
+  "native": {
+    "exact_JARs": 92,
+    "declared_POM_license_chains_resolved": 92,
+    "upstream_licenses_and_notices_retained": true,
+    "Verilator": "Dual Artistic-2.0 / LGPLv3 choice; retain exact upstream LICENSE; source supplied",
+    "reviewer_input_delivery": "PINNED_UPSTREAM_GET_AND_SHA256",
+    "input_lock": "../locks/NATIVE-GET.json"
+  },
+  "ELF": {
+    "eight_loadable_images_preserved": true,
+    "seven_nonallocated_debug_filename_derivatives": true,
+    "original_ELF_and_derivative_SHA_separate": true,
+    "native_execution_of_derivatives_not_performed": true
+  },
+  "publication_class": "COMPETITION_DELIVERY_STAGING",
+  "blanket_distribution_approval_inferred": false
+}

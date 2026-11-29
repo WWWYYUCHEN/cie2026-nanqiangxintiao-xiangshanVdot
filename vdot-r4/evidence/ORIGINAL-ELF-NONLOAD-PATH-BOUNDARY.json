@@ -1,0 +1,75 @@
+{
+  "ELFs": [
+    {
+      "fixture": "slice46/shard-000",
+      "original_sha256": "773b4822103542e175213d801d57aac46b86cfd3da40b9f4358ca3129a2d3af4",
+      "hits": [
+        {
+          "offset": 9905,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-008",
+      "original_sha256": "c3f47be1b7459c9d2d27af7534beec27e758da1392a075ddd358e275c7856946",
+      "hits": [
+        {
+          "offset": 9905,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-015",
+      "original_sha256": "07e2479e152d068ecf0046a255950582667104673d3053e5cc042927f9086489",
+      "hits": [
+        {
+          "offset": 10929,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-031",
+      "original_sha256": "67793bdaca82abb9c46ca5e38fefebb79e60680a2cf82f07fdc14cffb639f8f2",
+      "hits": [
+        {
+          "offset": 10417,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-035",
+      "original_sha256": "e439039ba6f1d876379bec8a5e7db27bcbcc2e97c1465dba611d27f8db2b0d43",
+      "hits": [
+        {
+          "offset": 10417,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-040",
+      "original_sha256": "12de1baf2f9cbfd3fdb23f3b7abe4f1ce6672395862f16f27d8c60e781416806",
+      "hits": [
+        {
+          "offset": 9905,
+          "in_load_segment": false
+        }
+      ]
+    },
+    {
+      "fixture": "slice46/shard-041",
+      "original_sha256": "abf2f327039709c95459b2c5c406047c40c82b0937a71579f9f53963070cf97c",
+      "hits": [
+        {
+          "offset": 9137,
+          "in_load_segment": false
+        }
+      ]
+    }
+  ],
+  "originals_modified": false
+}

@@ -1,0 +1,1988 @@
+{
+  "artifacts": [
+    {
+      "artifact": "com/chuusai/shapeless_2.13/2.3.12/shapeless_2.13-2.3.12.jar",
+      "POM_chain": [
+        {
+          "path": "com/chuusai/shapeless_2.13/2.3.12/shapeless_2.13-2.3.12.pom",
+          "sha256": "c94f353e08c5564f94d9983c27fb42d4f04c5ef6bfe494e62d4c1a44e64d1031"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache 2",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/fasterxml/jackson/core/jackson-annotations/2.12.7/jackson-annotations-2.12.7.jar",
+      "POM_chain": [
+        {
+          "path": "com/fasterxml/jackson/core/jackson-annotations/2.12.7/jackson-annotations-2.12.7.pom",
+          "sha256": "bbb6f76845f1423adb2709cfc363383a5291fc195fe34ece128627fe3f59fdd0"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/fasterxml/jackson/core/jackson-core/2.12.7/jackson-core-2.12.7.jar",
+      "POM_chain": [
+        {
+          "path": "com/fasterxml/jackson/core/jackson-core/2.12.7/jackson-core-2.12.7.pom",
+          "sha256": "866414588fe0a8fb7341baa987f6fee05671b9859e28c32cb63bc529f42a63a9"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE",
+          "sha256": "e1e98bd0b4c0b313defed877c4e438fd57dfa26eecfd9ea7b7634a5ffa85ff19",
+          "bytes": 667
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/fasterxml/jackson/core/jackson-databind/2.12.7/jackson-databind-2.12.7.jar",
+      "POM_chain": [
+        {
+          "path": "com/fasterxml/jackson/core/jackson-databind/2.12.7/jackson-databind-2.12.7.pom",
+          "sha256": "644165420e19e684546defa7f0743d4484943e2a9e9b813b89bb70499a6ab640"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE",
+          "sha256": "e1e98bd0b4c0b313defed877c4e438fd57dfa26eecfd9ea7b7634a5ffa85ff19",
+          "bytes": 667
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/github/luben/zstd-jni/1.5.5-10/zstd-jni-1.5.5-10.jar",
+      "POM_chain": [
+        {
+          "path": "com/github/luben/zstd-jni/1.5.5-10/zstd-jni-1.5.5-10.pom",
+          "sha256": "a2422a1ec89e3cdbaf2d07fdb144cc22bd59d3ceb5819318d4ea46d38885196c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "BSD 2-Clause License",
+          "url": "https://opensource.org/licenses/BSD-2-Clause",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/github/nscala-time/nscala-time_2.13/2.22.0/nscala-time_2.13-2.22.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/github/nscala-time/nscala-time_2.13/2.22.0/nscala-time_2.13-2.22.0.pom",
+          "sha256": "199b513823360a21ab8878ef8ab4629d699afae72b1d3634e478d181df8002b7"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache",
+          "url": "http://www.opensource.org/licenses/Apache-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_2.13/2.13.5.2/jsoniter-scala-core_2.13-2.13.5.2.jar",
+      "POM_chain": [
+        {
+          "path": "com/github/plokhotnyuk/jsoniter-scala/jsoniter-scala-core_2.13/2.13.5.2/jsoniter-scala-core_2.13-2.13.5.2.pom",
+          "sha256": "6ba222a77aa073c34e7ce0c6d4b710383cab61d4b5f4bfe061c7f8189b91baff"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT License",
+          "url": "https://opensource.org/licenses/mit-license.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/github/scopt/scopt_2.13/4.1.0/scopt_2.13-4.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/github/scopt/scopt_2.13/4.1.0/scopt_2.13-4.1.0.pom",
+          "sha256": "cfb5878cf5d988f0482346fd376a9122ef173a535e4ab33636dd96714c6f94e3"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "http://www.opensource.org/licenses/mit-license.php",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/geny_2.13/1.0.0/geny_2.13-1.0.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/geny_2.13/1.0.0/geny_2.13-1.0.0.pom",
+          "sha256": "0d76bce68c054ec85fec68694ffad4faa62129f0b647466be200cba41f4370d6"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/mainargs_2.13/0.7.0/mainargs_2.13-0.7.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/mainargs_2.13/0.7.0/mainargs_2.13-0.7.0.pom",
+          "sha256": "b6c8875e7d8d1583175682ba49d92049ad559cd45014e39a07cad8746dd21df9"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/os-lib_2.13/0.9.2/os-lib_2.13-0.9.2.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/os-lib_2.13/0.9.2/os-lib_2.13-0.9.2.pom",
+          "sha256": "cbc105372916ea3fb597ad16236ea0895dc501e7aa086618de0f2bab6ef176dc"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/sourcecode_2.13/0.4.2/sourcecode_2.13-0.4.2.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/sourcecode_2.13/0.4.2/sourcecode_2.13-0.4.2.pom",
+          "sha256": "011a306e9174736ea299b89965d2086a1586a440fe2ece746ed21bfa3e6872d2"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/ujson_2.13/3.1.0/ujson_2.13-3.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/ujson_2.13/3.1.0/ujson_2.13-3.1.0.pom",
+          "sha256": "0c6906166ddc54607d60977ef8c380a9c4ab98d245e5147c62752b2123bf3b73"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/upack_2.13/3.1.0/upack_2.13-3.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/upack_2.13/3.1.0/upack_2.13-3.1.0.pom",
+          "sha256": "3ce48d363a431d71256596dba59dbaaaff96b4751d093b5df4851c870d124422"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/upickle-core_2.13/3.1.0/upickle-core_2.13-3.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/upickle-core_2.13/3.1.0/upickle-core_2.13-3.1.0.pom",
+          "sha256": "325000c224fc72714bf369c5e7863ce7fedcfb480c0a9e854c5a2a5d933a7d96"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/upickle-implicits_2.13/3.1.0/upickle-implicits_2.13-3.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/upickle-implicits_2.13/3.1.0/upickle-implicits_2.13-3.1.0.pom",
+          "sha256": "b972611267603da1021a981143c4be8db5f524f9dda9cd3f5059854c85e9dc9e"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/lihaoyi/upickle_2.13/3.1.0/upickle_2.13-3.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/lihaoyi/upickle_2.13/3.1.0/upickle_2.13-3.1.0.pom",
+          "sha256": "80eefbf838ce8d79650092bf63317e65bf7bf8be4d978190eb064f26ff5721ac"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://spdx.org/licenses/MIT.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/outr/moduload_2.13/1.1.7/moduload_2.13-1.1.7.jar",
+      "POM_chain": [
+        {
+          "path": "com/outr/moduload_2.13/1.1.7/moduload_2.13-1.1.7.pom",
+          "sha256": "fd57c4dcc9e1ffee828594e41472286b1c7391c686448f69a2c4ca40eff60673"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://github.com/outr/moduload/blob/master/LICENSE",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/outr/perfolation_2.13/1.2.9/perfolation_2.13-1.2.9.jar",
+      "POM_chain": [
+        {
+          "path": "com/outr/perfolation_2.13/1.2.9/perfolation_2.13-1.2.9.pom",
+          "sha256": "18e65e431c617e3040cc6d9796c3cddf032850e7fba97a2a21fd28d46425cd3b"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://github.com/outr/perfolation/blob/master/LICENSE",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "com/outr/scribe_2.13/3.13.0/scribe_2.13-3.13.0.jar",
+      "POM_chain": [
+        {
+          "path": "com/outr/scribe_2.13/3.13.0/scribe_2.13-3.13.0.pom",
+          "sha256": "6afeaeed4c990487c0a3dcb6be00b57570dc46f886474c45dcdf5edaf8a73540"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://github.com/outr/scribe/blob/master/LICENSE",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "commons-io/commons-io/2.15.0/commons-io-2.15.0.jar",
+      "POM_chain": [
+        {
+          "path": "commons-io/commons-io/2.15.0/commons-io-2.15.0.pom",
+          "sha256": "297e85b6157de74bd6550b1af5f4696535b2ea76d805e9eb2300cf06dcc4fb9c"
+        },
+        {
+          "path": "org/apache/commons/commons-parent/64/commons-parent-64.pom",
+          "sha256": "6f19638994e8357b4ed734696f992057efaafa1235673998133299798e2ccddb"
+        },
+        {
+          "path": "org/apache/apache/30/apache-30.pom",
+          "sha256": "63dd4a393a9c0dfcb314efe83871a41d243bc8d200cbc7f2d197f30da78239d8"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "8c6db340475136df3c1201d458fa5755698eace76e510471ecc9d857d6083dac",
+          "bytes": 11359
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "676e6d2cc0a284b587e2318a01e7e3774a1be092f82d2aa4755c723f543e9af9",
+          "bytes": 177
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "dev/dirs/directories/26/directories-26.jar",
+      "POM_chain": [
+        {
+          "path": "dev/dirs/directories/26/directories-26.pom",
+          "sha256": "fc8de7fc66b072f4f6d5b36febbb99c750c6ef92715625f5a3d8499405a94682"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Mozilla Public License 2.0",
+          "url": "https://opensource.org/licenses/MPL-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "edu/berkeley/cs/chiseltest_2.13/6.0.0/chiseltest_2.13-6.0.0.jar",
+      "POM_chain": [
+        {
+          "path": "edu/berkeley/cs/chiseltest_2.13/6.0.0/chiseltest_2.13-6.0.0.pom",
+          "sha256": "1fa7ddffcb23523628a044e58154d5cefb6a7e43db46f6bf27a50de0091f635a"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://opensource.org/licenses/Apache-2.0",
+          "distribution": "repo"
+        },
+        {
+          "name": "BSD-3-Clause",
+          "url": "https://opensource.org/licenses/BSD-3-Clause",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "edu/berkeley/cs/firrtl2_2.13/6.0.0/firrtl2_2.13-6.0.0.jar",
+      "POM_chain": [
+        {
+          "path": "edu/berkeley/cs/firrtl2_2.13/6.0.0/firrtl2_2.13-6.0.0.pom",
+          "sha256": "8df671e0e5fd0f0f467a0ef7fccdbcc8b3dce7505c280adbab7c67cbfa62669c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "apache_v2",
+          "url": "https://opensource.org/licenses/Apache-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-core_2.13/0.14.9/circe-core_2.13-0.14.9.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-core_2.13/0.14.9/circe-core_2.13-0.14.9.pom",
+          "sha256": "287ece3d2b3681303d4e27ec563684c5c18da0ae5360caf5844508cd7f7f8b9f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-generic-extras_2.13/0.14.4/circe-generic-extras_2.13-0.14.4.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-generic-extras_2.13/0.14.4/circe-generic-extras_2.13-0.14.4.pom",
+          "sha256": "58123429b15702e6ed384864a6b5790b40db32c8a45175240d9ef91ac642079a"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-generic_2.13/0.14.9/circe-generic_2.13-0.14.9.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-generic_2.13/0.14.9/circe-generic_2.13-0.14.9.pom",
+          "sha256": "10ac80859b1358c6b541049dc2e101a1b4cb438b0d66bfecb54bdf31f2bc9a4f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-numbers_2.13/0.14.9/circe-numbers_2.13-0.14.9.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-numbers_2.13/0.14.9/circe-numbers_2.13-0.14.9.pom",
+          "sha256": "57652e552796fd4e2d3e337dd16ca9d8afa333c0e10f412cf11607fb8c6bfd2e"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-yaml-common_2.13/1.15.0/circe-yaml-common_2.13-1.15.0.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-yaml-common_2.13/1.15.0/circe-yaml-common_2.13-1.15.0.pom",
+          "sha256": "102a4921a369b57f9146bb7c6e76683f68facbd335666632d2092af75390dd3c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/circe/circe-yaml_2.13/1.15.0/circe-yaml_2.13-1.15.0.jar",
+      "POM_chain": [
+        {
+          "path": "io/circe/circe-yaml_2.13/1.15.0/circe-yaml_2.13-1.15.0.pom",
+          "sha256": "7a6d4eff983cf708ddb4766f1f52b8a98590d7647f221e66dfc520e1e35ed557"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/coursier-cache_2.13/2.1.8/coursier-cache_2.13-2.1.8.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/coursier-cache_2.13/2.1.8/coursier-cache_2.13-2.1.8.pom",
+          "sha256": "676d61b80fbd3ff468bbfc8273eafe0190667375945d296ba5ed89c211a10088"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/coursier-core_2.13/2.1.8/coursier-core_2.13-2.1.8.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/coursier-core_2.13/2.1.8/coursier-core_2.13-2.1.8.pom",
+          "sha256": "d3a077091592acbeffb663ae568c9e1614ff07f6409ff899174b59479e3fa73f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/coursier-proxy-setup/2.1.8/coursier-proxy-setup-2.1.8.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/coursier-proxy-setup/2.1.8/coursier-proxy-setup-2.1.8.pom",
+          "sha256": "0cef431d50876082f8824d4557fe6a23396814675649f92062bff15edc8183e4"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/coursier-util_2.13/2.1.8/coursier-util_2.13-2.1.8.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/coursier-util_2.13/2.1.8/coursier-util_2.13-2.1.8.pom",
+          "sha256": "c4184d637da47411b1b55e8e653f62733f60873d91a5666096e6fe42415f46f8"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "1dcd34a384e31707af7678fd60bda296d03b4f9bf6be36a7d9d2e6c33c8b0860",
+          "bytes": 1102
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/coursier_2.13/2.1.8/coursier_2.13-2.1.8.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/coursier_2.13/2.1.8/coursier_2.13-2.1.8.pom",
+          "sha256": "f5ddd507110891daa9f800ba92da6ef2df68b7048d4ec069211a2c10e216e06f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/get-coursier/jniutils/windows-jni-utils/0.3.3/windows-jni-utils-0.3.3.jar",
+      "POM_chain": [
+        {
+          "path": "io/get-coursier/jniutils/windows-jni-utils/0.3.3/windows-jni-utils-0.3.3.pom",
+          "sha256": "ad53900f92683f3714be442ecb464421a5f8fa2890c1a91b1fbe3e0ecd62914b"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/github/alexarchambault/concurrent-reference-hash-map/1.1.0/concurrent-reference-hash-map-1.1.0.jar",
+      "POM_chain": [
+        {
+          "path": "io/github/alexarchambault/concurrent-reference-hash-map/1.1.0/concurrent-reference-hash-map-1.1.0.pom",
+          "sha256": "21096686f9964694db1b8f16f471c3b9b8fb278e390950fac683760c4a6f0816"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/github/alexarchambault/data-class_2.13/0.2.6/data-class_2.13-0.2.6.jar",
+      "POM_chain": [
+        {
+          "path": "io/github/alexarchambault/data-class_2.13/0.2.6/data-class_2.13-0.2.6.pom",
+          "sha256": "2e4ca63ff68a1ab6aec9dc093bd1ae3dbdf3c6b9b63b046f7ea8d441419d7e08"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "io/github/alexarchambault/windows-ansi/windows-ansi/0.0.5/windows-ansi-0.0.5.jar",
+      "POM_chain": [
+        {
+          "path": "io/github/alexarchambault/windows-ansi/windows-ansi/0.0.5/windows-ansi-0.0.5.pom",
+          "sha256": "fcb67aff7c280058529e66216a630b633b201ebb911602c8edbdc08012492482"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "javax/inject/javax.inject/1/javax.inject-1.jar",
+      "POM_chain": [
+        {
+          "path": "javax/inject/javax.inject/1/javax.inject-1.pom",
+          "sha256": "943e12b100627804638fa285805a0ab788a680266531e650921ebfe4621a8bfa"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "joda-time/joda-time/2.10.1/joda-time-2.10.1.jar",
+      "POM_chain": [
+        {
+          "path": "joda-time/joda-time/2.10.1/joda-time-2.10.1.pom",
+          "sha256": "e08642595c4829f606038a8caa9b8561e42e6f3d4d551c3cd830a3171d9c2543"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache 2",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+          "bytes": 11560
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "315d297e4ea0fb5b638854e4bfddb598e48d40944a9fa93fd0346a6e0e66b079",
+          "bytes": 317
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar",
+      "POM_chain": [
+        {
+          "path": "net/java/dev/jna/jna/5.14.0/jna-5.14.0.pom",
+          "sha256": "e04e25951501df25adc7b1dcdb6c53373c94897b84d3e14921292763ee07ae3d"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "LGPL-2.1-or-later",
+          "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1",
+          "distribution": "repo",
+          "comments": "\n        Java Native Access (JNA) is licensed under the LGPL, version 2.1 or\n        later, or the Apache License, version 2.0. You can freely decide which\n        license you want to apply to the project.\n      "
+        },
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo",
+          "comments": "\n        Java Native Access (JNA) is licensed under the LGPL, version 2.1 or\n        later, or the Apache License, version 2.0. You can freely decide which\n        license you want to apply to the project.\n      "
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "521bb271ac56e0e29a1b1b688b94af17d00d378fc8e63478d8c8b2a7c4a229d0",
+          "bytes": 788
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "net/jcazevedo/moultingyaml_2.13/0.4.2/moultingyaml_2.13-0.4.2.jar",
+      "POM_chain": [
+        {
+          "path": "net/jcazevedo/moultingyaml_2.13/0.4.2/moultingyaml_2.13-0.4.2.pom",
+          "sha256": "5f09877bdfbaeb4d9246444c43962956a029d1b48118a26ca9032769a347cdfe"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT License",
+          "url": "http://www.opensource.org/licenses/mit-license.php",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.jar",
+      "POM_chain": [
+        {
+          "path": "org/antlr/antlr4-runtime/4.9.3/antlr4-runtime-4.9.3.pom",
+          "sha256": "4f7e44e4ea0629fa3a759b1116feb9fb28814e95f791e1eeedd20c12889d7aa4"
+        },
+        {
+          "path": "org/antlr/antlr4-master/4.9.3/antlr4-master-4.9.3.pom",
+          "sha256": "565cc054d3badf50ca0a0717dae311268a2d6709fdddc90ac4a43c62d01935b9"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The BSD License",
+          "url": "http://www.antlr.org/license.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.pom",
+          "sha256": "835aa66532c7aa5ec6e85f85289d8d3faada0c698b98b9b1a410b8a5499c30c5"
+        },
+        {
+          "path": "org/apache/commons/commons-parent/61/commons-parent-61.pom",
+          "sha256": "d3ec2d358481fe51260c135bb60fa5211c2f5e185a14ea7f78d03a16bd9098d7"
+        },
+        {
+          "path": "org/apache/apache/30/apache-30.pom",
+          "sha256": "63dd4a393a9c0dfcb314efe83871a41d243bc8d200cbc7f2d197f30da78239d8"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "aeb20be2c77f3c9f6b45a35fac3a78cedca6d5ec2277162f8bc67c902420f68f",
+          "bytes": 2226
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.pom",
+          "sha256": "82d31f1dcc4583effd744e979165b16da64bf86bca623fc5d1b03ed94f45c85a"
+        },
+        {
+          "path": "org/apache/commons/commons-parent/52/commons-parent-52.pom",
+          "sha256": "75dbe8f34e98e4c3ff42daae4a2f9eb4cbcd3b5f1047d54460ace906dbb4502e"
+        },
+        {
+          "path": "org/apache/apache/23/apache-23.pom",
+          "sha256": "bc10624e0623f36577fac5639ca2936d3240ed152fb6d8d533ab4d270543491c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "ee00a9534f25e735b92676cff420aa33d3ea196c8642ec93daa264225f3457df",
+          "bytes": 174
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.pom",
+          "sha256": "388dd52348ba1842aa38aeb897c91d270b14661eb875a20fd98031535ab27567"
+        },
+        {
+          "path": "org/apache/commons/commons-parent/54/commons-parent-54.pom",
+          "sha256": "000d8187952b223702fde296df799563f35de82ce72adb4e7bf157342378fbe3"
+        },
+        {
+          "path": "org/apache/apache/27/apache-27.pom",
+          "sha256": "b2b0fc69e22a650c3892f1c366d77076f29575c6738df4c7a70a44844484cdf9"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "9d37a6e7eef7ed9f52cb64cd5327375abd01f5a426776acb14a900958b5d1053",
+          "bytes": 174
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.jar",
+      "POM_chain": [
+        {
+          "path": "org/apache/xbean/xbean-reflect/3.7/xbean-reflect-3.7.pom",
+          "sha256": "9795c15322c5d19af336eebd9e164fa7d5897c4b004a7d66e21635a173e748a9"
+        },
+        {
+          "path": "org/apache/xbean/xbean/3.7/xbean-3.7.pom",
+          "sha256": "ea717132de8404b62fc9097a1f3215c705d525d457be9a5f12653adc68c33ab7"
+        },
+        {
+          "path": "org/apache/geronimo/genesis/genesis-java5-flava/2.0/genesis-java5-flava-2.0.pom",
+          "sha256": "e7c5358bbbbc27daa5b327f63bc12650a75ddc9f9ac6d4bfa12789be1f2c29db"
+        },
+        {
+          "path": "org/apache/geronimo/genesis/genesis-default-flava/2.0/genesis-default-flava-2.0.pom",
+          "sha256": "08e6e146f4e245266dff9dd800b12875dd2367d3f67a34ab660a126c811215f8"
+        },
+        {
+          "path": "org/apache/geronimo/genesis/genesis/2.0/genesis-2.0.pom",
+          "sha256": "b9ed2f9dd434631158d77308ee5648622c229ccece1722c5e377a4296923dae6"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE",
+          "sha256": "4589b1b9ff9fad4f71fe47db0a5b70b6eaf81fb9cd33048423ba78b2f9d560cc",
+          "bytes": 180
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/chipsalliance/chisel_2.13/6.6.0/chisel_2.13-6.6.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/chipsalliance/chisel_2.13/6.6.0/chisel_2.13-6.6.0.pom",
+          "sha256": "cf9594b5def75107dbe4d45e57aaf9c3206fcc50891da5d96bdf4783ba3394e0"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/chipsalliance/firtool-resolver_2.13/1.3.0/firtool-resolver_2.13-1.3.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/chipsalliance/firtool-resolver_2.13/1.3.0/firtool-resolver_2.13-1.3.0.pom",
+          "sha256": "8ea494ce40a7bdb5764103be72aa3a66cf28231f4c0ad365a74b587080e79dc7"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/codehaus/plexus/plexus-archiver/4.9.0/plexus-archiver-4.9.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/codehaus/plexus/plexus-archiver/4.9.0/plexus-archiver-4.9.0.pom",
+          "sha256": "ff107a37846c05b6f947ac64f930059221d411bb8196e0cd74973f1719fe4a00"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus/15/plexus-15.pom",
+          "sha256": "96dc0fbe73664a0f05c6770910473c1a12e1c112cb648364fca867daa689c21d"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/codehaus/plexus/plexus-classworlds/2.6.0/plexus-classworlds-2.6.0.pom",
+          "sha256": "469a6c59f92effa62c0797ce7d52d2c03cf8ee1034b923c360dd78a9f505a7ba"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus/5.1/plexus-5.1.pom",
+          "sha256": "a343e44ff5796aed0ea60be11454c935ce20ab1c5f164acc8da574482dcbc7e9"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/codehaus/plexus/plexus-container-default/2.1.1/plexus-container-default-2.1.1.jar",
+      "POM_chain": [
+        {
+          "path": "org/codehaus/plexus/plexus-container-default/2.1.1/plexus-container-default-2.1.1.pom",
+          "sha256": "0f5c6e592459262fc34942c2f4df370230ec2765dd4b707f54c269fdf5c5a7e3"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus-containers/2.1.1/plexus-containers-2.1.1.pom",
+          "sha256": "c129ae94bc6de8ba2596fcdad4b3fcfe4f67640a4cb6d76a5540182214aa833c"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus/6.5/plexus-6.5.pom",
+          "sha256": "737ff2200498dd54c920712404caa4426d38639d05014ff3ef1b3e7c5bd91397"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.jar",
+      "POM_chain": [
+        {
+          "path": "org/codehaus/plexus/plexus-io/3.4.1/plexus-io-3.4.1.pom",
+          "sha256": "7cd6047a0beec84b4d0d4c1a8ff4c9adb10c3f18e4fe18622f6ee7d4592b9a87"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus/10/plexus-10.pom",
+          "sha256": "bba9c521064b9ca132ce97cc1cc7eb4afc2dbe32bc88cb872c88e99f6162301f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/codehaus/plexus/plexus-utils/4.0.0/plexus-utils-4.0.0.pom",
+          "sha256": "a44c5479426dea0e7bfffd2ec3adf49c68515019788965c4d231fc3f04da4129"
+        },
+        {
+          "path": "org/codehaus/plexus/plexus/13/plexus-13.pom",
+          "sha256": "575945dc08966c66eb03d5bae9135bd22ca3920a1865bb99d3ecd93bef55abd3"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "jar_member": "META-INF/NOTICE",
+          "sha256": "d478d95476787007320df9dafb15c932849281e2ace56e2aacdac475d29470d7",
+          "bytes": 474
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/fusesource/jansi/jansi/1.18/jansi-1.18.jar",
+      "POM_chain": [
+        {
+          "path": "org/fusesource/jansi/jansi/1.18/jansi-1.18.pom",
+          "sha256": "dd8f619c2c2a4d7b6f81589428db770514528e59ce0532f0718fee33a265fb4b"
+        },
+        {
+          "path": "org/fusesource/jansi/jansi-project/1.18/jansi-project-1.18.pom",
+          "sha256": "02c836893cfd1f5459925a21635a5d2c41075442fb9673ad3cdaed573b9e800d"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/iq80/snappy/snappy/0.4/snappy-0.4.jar",
+      "POM_chain": [
+        {
+          "path": "org/iq80/snappy/snappy/0.4/snappy-0.4.pom",
+          "sha256": "a709ce17111e4149d9b79a5295644e0cd5a8355aec4b2ef4c0436aba7b25d08a"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/joda/joda-convert/2.2.0/joda-convert-2.2.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/joda/joda-convert/2.2.0/joda-convert-2.2.0.pom",
+          "sha256": "35fea5cf1dab8d825cb14d5bb393553449fd0e1c61bccf0e0fc49fe7865de49b"
+        },
+        {
+          "path": "org/joda/joda-parent/1.4.0/joda-parent-1.4.0.pom",
+          "sha256": "0ea20068eba8c44eafd5b8d07902a37d3ac32ac8f75dc81b01e87d47b0fdf9ec"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache 2",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [
+        {
+          "jar_member": "META-INF/LICENSE.txt",
+          "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+          "bytes": 11560
+        },
+        {
+          "jar_member": "META-INF/NOTICE.txt",
+          "sha256": "4dcd20bcef7fb5edc721733d3ad4143442ac483bcf7f0e782975fb99bbf38b56",
+          "bytes": 792
+        }
+      ],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-ast_2.13/4.1.0-M4/json4s-ast_2.13-4.1.0-M4.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-ast_2.13/4.1.0-M4/json4s-ast_2.13-4.1.0-M4.pom",
+          "sha256": "e9566cec266f899091457aa32303d7f5b0bb21ab7ac7e64f8e849eb4a344ace6"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-core_2.13/4.1.0-M4/json4s-core_2.13-4.1.0-M4.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-core_2.13/4.1.0-M4/json4s-core_2.13-4.1.0-M4.pom",
+          "sha256": "cb5a7aed84075d6658c12884cfda16045e6cac52789ee73c89b3ec43783415b7"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-jackson-core_2.13/4.0.7/json4s-jackson-core_2.13-4.0.7.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-jackson-core_2.13/4.0.7/json4s-jackson-core_2.13-4.0.7.pom",
+          "sha256": "05e6ae30a88c8a6a69ec4960d3f5321983c537cd8655ea1e2e30e3dc91c1aa8c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-jackson_2.13/4.0.7/json4s-jackson_2.13-4.0.7.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-jackson_2.13/4.0.7/json4s-jackson_2.13-4.0.7.pom",
+          "sha256": "ecae5d078a3309c4a60e7ca6347bce802470a7cfbe651b4d4d865498236f72f1"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-native-core_2.13/4.1.0-M4/json4s-native-core_2.13-4.1.0-M4.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-native-core_2.13/4.1.0-M4/json4s-native-core_2.13-4.1.0-M4.pom",
+          "sha256": "ef7a674fe1cd9543e4e6d79220608d67877efc3dfde79d01b8fa1d21e9ec3ee2"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-native_2.13/4.1.0-M4/json4s-native_2.13-4.1.0-M4.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-native_2.13/4.1.0-M4/json4s-native_2.13-4.1.0-M4.pom",
+          "sha256": "b2817d5292acd1d35d6c2dadf9563390edfeb99521df944049f538c9548ce022"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/json4s/json4s-scalap_2.13/4.1.0-M4/json4s-scalap_2.13-4.1.0-M4.jar",
+      "POM_chain": [
+        {
+          "path": "org/json4s/json4s-scalap_2.13/4.1.0-M4/json4s-scalap_2.13-4.1.0-M4.pom",
+          "sha256": "a5b082209c3703158a41875278a9cf3cc31812e3c544ca14bd5292ee75dd95bc"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scala-lang/modules/scala-collection-compat_2.13/2.12.0/scala-collection-compat_2.13-2.12.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/scala-lang/modules/scala-collection-compat_2.13/2.12.0/scala-collection-compat_2.13-2.12.0.pom",
+          "sha256": "b523029220982e2bddb833d2958592bd37d27713ef1fbbb31a5ef06daffdfcb4"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scala-lang/modules/scala-parallel-collections_2.13/1.0.4/scala-parallel-collections_2.13-1.0.4.jar",
+      "POM_chain": [
+        {
+          "path": "org/scala-lang/modules/scala-parallel-collections_2.13/1.0.4/scala-parallel-collections_2.13-1.0.4.pom",
+          "sha256": "fa9a9cb2f0d7914d7817ae96e05b84cb1ce115a40e23c0d25bf0321035d02b38"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scala-lang/modules/scala-xml_2.13/2.2.0/scala-xml_2.13-2.2.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/scala-lang/modules/scala-xml_2.13/2.2.0/scala-xml_2.13-2.2.0.pom",
+          "sha256": "910418427f77f59b435b97edad6ad4076ad8ba2d5e74c193c6fd2fb5b78a8907"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scala-lang/scala-library/2.13.15/scala-library-2.13.15.jar",
+      "POM_chain": [
+        {
+          "path": "org/scala-lang/scala-library/2.13.15/scala-library-2.13.15.pom",
+          "sha256": "f81d6f32917a0e931daa6559a8500be1c62ff8c6c82db071dcdbebf60bbd4786"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scala-lang/scala-reflect/2.13.15/scala-reflect-2.13.15.jar",
+      "POM_chain": [
+        {
+          "path": "org/scala-lang/scala-reflect/2.13.15/scala-reflect-2.13.15.pom",
+          "sha256": "aa9cac59324824e5e73dc3456fd3c3ab5f504df63d2f1ddb6413783abb1cecd6"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalactic/scalactic_2.13/3.2.17/scalactic_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalactic/scalactic_2.13/3.2.17/scalactic_2.13-3.2.17.pom",
+          "sha256": "34a3434834cd4d0a0677ceca47d4879cdb6277e0400630985520350743f245dd"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-compatible/3.2.17/scalatest-compatible-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-compatible/3.2.17/scalatest-compatible-3.2.17.pom",
+          "sha256": "f2ca4d5ffa6e6b2e2cb56c37b00d826a3b9cf7561c4130b8adb831d566ea7481"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-core_2.13/3.2.17/scalatest-core_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-core_2.13/3.2.17/scalatest-core_2.13-3.2.17.pom",
+          "sha256": "564624b49eb0e5e2fc6135c4696372fe20d310d5f423be3123facefd2d7fea44"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-diagrams_2.13/3.2.17/scalatest-diagrams_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-diagrams_2.13/3.2.17/scalatest-diagrams_2.13-3.2.17.pom",
+          "sha256": "21cd043d32ba4c0f7302eb5dc14c79f4ed7480e5d21466b066794be26b99f6fb"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-featurespec_2.13/3.2.17/scalatest-featurespec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-featurespec_2.13/3.2.17/scalatest-featurespec_2.13-3.2.17.pom",
+          "sha256": "5b6b1b3ddee2b6d19e8e23f48f0f16624f8529cc95820f8127fbafa35c87e233"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-flatspec_2.13/3.2.17/scalatest-flatspec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-flatspec_2.13/3.2.17/scalatest-flatspec_2.13-3.2.17.pom",
+          "sha256": "7f1a5087888668674e3eb3d2e24f74f418bde2191181fe39a93fe5b4de375934"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-freespec_2.13/3.2.17/scalatest-freespec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-freespec_2.13/3.2.17/scalatest-freespec_2.13-3.2.17.pom",
+          "sha256": "f8de92059d5a0cb4c4df28b037b9eaccc52949129d3b2e9ff5e620114ed9dfed"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-funspec_2.13/3.2.17/scalatest-funspec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-funspec_2.13/3.2.17/scalatest-funspec_2.13-3.2.17.pom",
+          "sha256": "a0fe427bcc2b3b8c6cb3e5d665c00be3dc82ea41e295e01ef5f77ad99d3b148c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-funsuite_2.13/3.2.17/scalatest-funsuite_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-funsuite_2.13/3.2.17/scalatest-funsuite_2.13-3.2.17.pom",
+          "sha256": "d45c3f0911b18495ce69113d680fefa61e1922ebaba71501745c5b55d8ac3d37"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-matchers-core_2.13/3.2.17/scalatest-matchers-core_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-matchers-core_2.13/3.2.17/scalatest-matchers-core_2.13-3.2.17.pom",
+          "sha256": "c4e430ebb5dce181c0aaebee8af3cae41fb40d15e050b47369f9a1c46deb30a4"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-mustmatchers_2.13/3.2.17/scalatest-mustmatchers_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-mustmatchers_2.13/3.2.17/scalatest-mustmatchers_2.13-3.2.17.pom",
+          "sha256": "caf2491bb06904f4e146f614143f6c474a5a637f5f47fa935a140a3be06702c0"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-propspec_2.13/3.2.17/scalatest-propspec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-propspec_2.13/3.2.17/scalatest-propspec_2.13-3.2.17.pom",
+          "sha256": "fd5d2096d70139c57cda7dfab4bb4d5b95856473a2e4367623f312e2550d993d"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-refspec_2.13/3.2.17/scalatest-refspec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-refspec_2.13/3.2.17/scalatest-refspec_2.13-3.2.17.pom",
+          "sha256": "c891e1c4a95ecfbef4be5ceb74e993a364db58b866de9cac4b7d56c7c5cadae5"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-shouldmatchers_2.13/3.2.17/scalatest-shouldmatchers_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-shouldmatchers_2.13/3.2.17/scalatest-shouldmatchers_2.13-3.2.17.pom",
+          "sha256": "12f61b52b342baf7f78ac31ab78a9b06f64d0d2c195de43dbef60a606e0a8a6f"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest-wordspec_2.13/3.2.17/scalatest-wordspec_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest-wordspec_2.13/3.2.17/scalatest-wordspec_2.13-3.2.17.pom",
+          "sha256": "273ccfd2b93681839dc3fd8943ca891a49279c65ebe5be5be665b16ca4b20973"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/scalatest/scalatest_2.13/3.2.17/scalatest_2.13-3.2.17.jar",
+      "POM_chain": [
+        {
+          "path": "org/scalatest/scalatest_2.13/3.2.17/scalatest_2.13-3.2.17.pom",
+          "sha256": "a69b880fd388aafd70a7818b375ceb04bb029bc12abb35f4a769a51daa8f57d7"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "the Apache License, ASL Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+      "POM_chain": [
+        {
+          "path": "org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.pom",
+          "sha256": "fb046a9c229437928bb11c2d27c8b5d773eb8a25e60cbd253d985210dedc2684"
+        },
+        {
+          "path": "org/slf4j/slf4j-parent/1.7.36/slf4j-parent-1.7.36.pom",
+          "sha256": "bb388d37fbcdd3cde64c3cede21838693218dc451f04040c5df360a78ed7e812"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT License",
+          "url": "http://www.opensource.org/licenses/mit-license.php",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/tukaani/xz/1.9/xz-1.9.jar",
+      "POM_chain": [
+        {
+          "path": "org/tukaani/xz/1.9/xz-1.9.pom",
+          "sha256": "093be1b03331bce2932d6825c37e98272d7621e6a9e9fb93289a002518b8dd5a"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Public Domain",
+          "comments": "You can do whatever you want with this package.",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/typelevel/cats-core_2.13/2.12.0/cats-core_2.13-2.12.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/typelevel/cats-core_2.13/2.12.0/cats-core_2.13-2.12.0.pom",
+          "sha256": "f1b492fba7ed781649a87c11f310c6c2373aefd478231b979440719db60dc8bd"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://opensource.org/licenses/MIT",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/typelevel/cats-kernel_2.13/2.12.0/cats-kernel_2.13-2.12.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/typelevel/cats-kernel_2.13/2.12.0/cats-kernel_2.13-2.12.0.pom",
+          "sha256": "df77c7a9f71fc194fc075075a2354ed5e74b4fceb9b1262e0800672f29d67f3c"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "MIT",
+          "url": "https://opensource.org/licenses/MIT",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/virtuslab/scala-cli/config_2.13/0.2.1/config_2.13-0.2.1.jar",
+      "POM_chain": [
+        {
+          "path": "org/virtuslab/scala-cli/config_2.13/0.2.1/config_2.13-0.2.1.pom",
+          "sha256": "63a7f7e8db4cc470e22faaf3e58057250d9538c49f17d066dc065f59ea193476"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://spdx.org/licenses/Apache-2.0.html",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    },
+    {
+      "artifact": "org/yaml/snakeyaml/2.0/snakeyaml-2.0.jar",
+      "POM_chain": [
+        {
+          "path": "org/yaml/snakeyaml/2.0/snakeyaml-2.0.pom",
+          "sha256": "43c761f92b549c8b08fb992080253e49f0a983e544ef0663c1f4f9d68eb52616"
+        }
+      ],
+      "effective_declared_licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
+          "distribution": "repo"
+        }
+      ],
+      "embedded_notices": [],
+      "error_type": null,
+      "distribution_approval_inferred": false
+    }
+  ],
+  "total": 92,
+  "effective_POM_license_declarations": 92,
+  "residual_declarations": [],
+  "network_methods": [
+    "GET"
+  ],
+  "native_runs": 0,
+  "GitHub_writes": 0
+}

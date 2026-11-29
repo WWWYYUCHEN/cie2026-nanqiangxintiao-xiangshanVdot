@@ -1,0 +1,22 @@
+{
+  "legal_triples": {
+    "IDs": 266,
+    "profiles_each_role": 798,
+    "total_active_RAM_records": 1596,
+    "original_JSON_sha256": "532bcd65b79a39a55679800cc37dda1f3e8eab5f625a573be63db91bc75a50cb"
+  },
+  "cross_slice": {
+    "images_each_role": 7,
+    "records_each_role": 84,
+    "CSR_fields_each_role": 1176,
+    "changed_rows_each": 74,
+    "active_zero_delta_rows_each": 10,
+    "original_increment_sha256": "3506661ceaeca8a6e8f4fcad87168744129199a489e7dfc2bb255bb0a48801d7",
+    "owner_reported_cumulative_architectural_records_each": 2050
+  },
+  "full_functional_gate": false,
+  "B_physical_events_credited": false,
+  "phase32_accepted": false,
+  "phase33_accepted": false,
+  "PPA_accepted": false
+}

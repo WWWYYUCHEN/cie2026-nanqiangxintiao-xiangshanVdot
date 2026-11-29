@@ -1,0 +1,424 @@
+{
+  "schema": "vdot-explicit-reviewed-N128-export-registry-v1",
+  "automatic_N16_N32_policy_unchanged": true,
+  "plans": {
+    "d577d59b53207b77e4bdeb508041782634be55f0500310f66ccd7ddbc5cbc655": {
+      "packet": "a-only-reviewed15-n128-selectors-01",
+      "context_sha256": "15a5b26b988721a00c0b20fff9d95583b8441e1d59e4ca64ea503c0809bad47b",
+      "cohort_sha256": "1e5b4d1b8eba5c0321a602651c56af042c277b6d748bc337c91d7fe1fe4c503e",
+      "manual_review_sha256": "8528d9c4bd8d1c86f7d3b2cb39e2033d486870990b462161176579f36f22f255",
+      "IDs": [
+        "v128-el64-e16-mf4-ow-vv",
+        "v128-el64-e16-mf2-ac-vv",
+        "v128-el64-e16-m2-ac-vv",
+        "v128-el64-e32-m1-ac-vv",
+        "v128-el64-e32-m2-ow-vv",
+        "v128-el64-e16-mf4-ac-vx",
+        "v128-el64-e16-mf2-ow-vx",
+        "v128-el64-e32-m1-ow-vx",
+        "v128-el64-e16-mf4-ow-vi",
+        "v128-el64-e32-m2-ow-vi",
+        "v128-el64-e16-mf4-ac-vs",
+        "v128-el64-e16-mf2-ow-vs",
+        "v128-el64-e16-mf4-ow-wv",
+        "v128-el64-e16-mf2-ow-wv",
+        "v128-el64-e16-mf2-ac-wv"
+      ],
+      "jobs": {
+        "delta-N128-000-A": {
+          "IDs": [
+            "v128-el64-e16-mf4-ac-vs"
+          ],
+          "names": {
+            "v128-el64-e16-mf4-ac-vs": [
+              "widen",
+              "precompute"
+            ]
+          },
+          "fixture_sha256": "7c67cdd2a81cf2d7e614e1399db9312e88efecfaf5bf9e3decf750082463ac67",
+          "ELF_sha256": "a0e9d09fec9f6c32b779a17f208c8aa588b76894a8951c580c063327b7690a9d"
+        },
+        "delta-N128-001-A": {
+          "IDs": [
+            "v128-el64-e16-mf4-ow-vv"
+          ],
+          "names": {
+            "v128-el64-e16-mf4-ow-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "2c907b122fd1603497cadb4adc40b6be1fa9f8f8756e6f770fcc3712588f6951",
+          "ELF_sha256": "70fb8b66defbdd12b7bc64f88f1ab3c86dc51a50f2ce066d605f00a90063be65"
+        },
+        "delta-N128-002-A": {
+          "IDs": [
+            "v128-el64-e16-mf4-ow-vi"
+          ],
+          "names": {
+            "v128-el64-e16-mf4-ow-vi": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "db2b1691c1726bdbceb672a44d957e6e4355f70a678e47ecb47e376512b4e04e",
+          "ELF_sha256": "0d93edde494e85bd2f88b286d5c161c9a698ecffe618c89b82e99a1fb78c762d"
+        },
+        "delta-N128-003-A": {
+          "IDs": [
+            "v128-el64-e16-mf4-ac-vx"
+          ],
+          "names": {
+            "v128-el64-e16-mf4-ac-vx": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "287ebce1ac5250df87f045e906abb8f37d04e68356b9adbaddc5e2c7f35eab0e",
+          "ELF_sha256": "9a4b365e229f50ca4bb60e14c7a6610fb17b58d411ec4b5e730df823c3c95cb0"
+        },
+        "delta-N128-004-A": {
+          "IDs": [
+            "v128-el64-e16-mf4-ow-wv"
+          ],
+          "names": {
+            "v128-el64-e16-mf4-ow-wv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "d6ed206edef4c7b20a2d9c71be12e90d7e4eeceaf7a3ebe73e2996204d0d53a4",
+          "ELF_sha256": "892e56df3689a70a5005aa8f3afdab6cf845ee2780b8ce22f2b7d52d78f984f9"
+        },
+        "delta-N128-005-A": {
+          "IDs": [
+            "v128-el64-e16-mf2-ow-vs"
+          ],
+          "names": {
+            "v128-el64-e16-mf2-ow-vs": [
+              "widen",
+              "vs-invariant"
+            ]
+          },
+          "fixture_sha256": "a9ad167868ea3a9dd35ad87ab8b834a1c23db436507faf4f060d06b1412328ef",
+          "ELF_sha256": "136a4f8dc3d94521d9546fbbce2c54e941f63d1a1ca977ae3dd2b67b6901d367"
+        },
+        "delta-N128-006-A": {
+          "IDs": [
+            "v128-el64-e16-mf2-ow-vx"
+          ],
+          "names": {
+            "v128-el64-e16-mf2-ow-vx": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "40f49ccd3d881696f41d64817ed65fdc3ad7899eed77f05496f5d60a7c023d0c",
+          "ELF_sha256": "6ebb884c1e0c435684b11ae0be569253643554b7107ff0723a0751d2408a13bc"
+        },
+        "delta-N128-007-A": {
+          "IDs": [
+            "v128-el64-e16-mf2-ac-vv"
+          ],
+          "names": {
+            "v128-el64-e16-mf2-ac-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "ff9b8eff3fe79e6f3db745bb1450859fd21e208f4a93774bf9bc811c235fc87d",
+          "ELF_sha256": "6767e27518cd39efd2ee5f8229208215247de5aab491f5a1c9ca6d96fd282a82"
+        },
+        "delta-N128-008-A": {
+          "IDs": [
+            "v128-el64-e32-m1-ow-vx"
+          ],
+          "names": {
+            "v128-el64-e32-m1-ow-vx": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "72521df5aba4ca6b7da019702dae3dc3ca6cc0fb291d497b3d5257ebf3a6587b",
+          "ELF_sha256": "988a0ae741895a77555fc2a632521f21589a6aa743e2e27692063ca665dd22c4"
+        },
+        "delta-N128-009-A": {
+          "IDs": [
+            "v128-el64-e16-mf2-ow-wv"
+          ],
+          "names": {
+            "v128-el64-e16-mf2-ow-wv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "c20e50684f396e83a9e3850d63c95cfa44f32bf3efb2f9a6ca56b1f503353ab9",
+          "ELF_sha256": "1e2e837660262f87c1eb84e0d6fc9060f570c4ba708b28af143a5d73fe6cd0b8"
+        },
+        "delta-N128-010-A": {
+          "IDs": [
+            "v128-el64-e32-m1-ac-vv"
+          ],
+          "names": {
+            "v128-el64-e32-m1-ac-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "a75d8914afe72468fdf5cbd3229586739075b93e7022921f38b2e17567df82cc",
+          "ELF_sha256": "19ac3ac6b550b1933c1a80adce2a1225ae70be899b0e2b239be8f41ba899555e"
+        },
+        "delta-N128-011-A": {
+          "IDs": [
+            "v128-el64-e16-mf2-ac-wv"
+          ],
+          "names": {
+            "v128-el64-e16-mf2-ac-wv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "0501c9fd46c305b3ef0e6ecf920d9ed3069d87fdefac98a053c6ad7b32e8f380",
+          "ELF_sha256": "896bffb7160af337abcdc9a7dda265b56ebc11c9aba89fc1026481fd3f6bf4b6"
+        },
+        "delta-N128-012-A": {
+          "IDs": [
+            "v128-el64-e32-m2-ow-vv"
+          ],
+          "names": {
+            "v128-el64-e32-m2-ow-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "67ea7e57bed2e34b05172b3ca8ff27cced3ef8f913ff76597681d1605053c2b4",
+          "ELF_sha256": "4876832695b8189437683998a09ffb14bfaf2b75851592fcd69312864e1a35d9"
+        },
+        "delta-N128-013-A": {
+          "IDs": [
+            "v128-el64-e32-m2-ow-vi"
+          ],
+          "names": {
+            "v128-el64-e32-m2-ow-vi": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "e9660cf90e728015427ca8293514ae1b57b958e68c714007296967e05b211e0c",
+          "ELF_sha256": "9dc646a5e4e00500930c578c00af8269ece3f6daea6f7959226eaac0c5f3ca01"
+        },
+        "delta-N128-014-A": {
+          "IDs": [
+            "v128-el64-e16-m2-ac-vv"
+          ],
+          "names": {
+            "v128-el64-e16-m2-ac-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "19ebc11477754b388f2fc5c4efad637118410e948c979a2a5f432318d459634a",
+          "ELF_sha256": "1c2b087b7d99e0aa56897f380e9475e6776f0687ebbee7231266032a37444d38"
+        }
+      }
+    },
+    "b232650581a6e881a1e26e3cec0a9c9553fb46ed639b6e44db37667c5d408d7b": {
+      "packet": "a-only-reviewed5-n128-selectors-01",
+      "context_sha256": "823a69e324a3af372b2e4b7e6c070de3c4480302c2fbb62441678e13c47e5a8f",
+      "cohort_sha256": "88c9d4b76b6de73721eafd00cafeabcda9cabf314ad37f337a9f0d330abc70ee",
+      "manual_review_sha256": "338d374faae74127a7156c96e5b2f82446240f2731934d3dbb004d2fc9c85718",
+      "IDs": [
+        "v128-el64-e32-mf2-ow-vv",
+        "v128-el64-e8-mf4-ac-vs",
+        "v128-el64-e8-m1-ow-wv",
+        "v128-el64-e32-mf2-ow-wv",
+        "v128-el64-e8-mf8-ac-wi"
+      ],
+      "jobs": {
+        "delta-N128-000-A": {
+          "IDs": [
+            "v128-el64-e8-m1-ow-wv"
+          ],
+          "names": {
+            "v128-el64-e8-m1-ow-wv": [
+              "widen"
+            ]
+          },
+          "fixture_sha256": "8b6237746d2f965380833799487860c7d68c4b3967c0b9d1026489624ce5b0a3",
+          "ELF_sha256": "e12997dcc3ded92478bd0776fbfacbe0c075acee085798ccfe587bea721687af"
+        },
+        "delta-N128-001-A": {
+          "IDs": [
+            "v128-el64-e32-mf2-ow-vv"
+          ],
+          "names": {
+            "v128-el64-e32-mf2-ow-vv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "947dd0e57da93411ff6497bf264275d2e9504621d972b2f5df55f92b25512223",
+          "ELF_sha256": "7dd70447407a4ab20beb204380144172ef4b415cc24a105fdc202380d9c2fba4"
+        },
+        "delta-N128-002-A": {
+          "IDs": [
+            "v128-el64-e8-mf8-ac-wi",
+            "v128-el64-e8-mf4-ac-vs"
+          ],
+          "names": {
+            "v128-el64-e8-mf8-ac-wi": [
+              "widen",
+              "precompute"
+            ],
+            "v128-el64-e8-mf4-ac-vs": [
+              "widen",
+              "precompute"
+            ]
+          },
+          "fixture_sha256": "cae3d2aed44aef17359854a7f6a45ce3b7ddc51754c18356844f7e6461075017",
+          "ELF_sha256": "fea6fb50d3dac6788ac8418d36b48fa2107e09cee96e6e00d0b7f6d50ce6d348"
+        },
+        "delta-N128-003-A": {
+          "IDs": [
+            "v128-el64-e32-mf2-ow-wv"
+          ],
+          "names": {
+            "v128-el64-e32-mf2-ow-wv": [
+              "widen",
+              "lanes"
+            ]
+          },
+          "fixture_sha256": "a4a34403fa919cbf0b3adf1334f0f209959e00650fc12383311d315afe110a78",
+          "ELF_sha256": "22e73f19f5a9ffee1192deb7eb9ee6ccc5b1897ac73b1903a622906ec2ccb08d"
+        }
+      }
+    },
+    "9b14f7e0fcea9a2c20a6ad6cdee1846cbaae6e6423d99c1ffb5084cff409eb78": {
+      "packet": "static-chain-ac-vs-N128-01",
+      "protocol": "full_static_semantic_chain_common_count_tag_128_v1",
+      "context_sha256": "6edd004ad5ff5c70bb26df756652ee22aa742dbab5f5cce838e8b25b0f0f661a",
+      "method_sha256": "9e64a6920b1e1b84ef65b955a0b435b92c8c46abfdac938606e39d9d7664d026",
+      "compile_sha256": "a3d5a93b8920b0879d07d4f955b58efa38b3b9e421e50f6917cbd12bb918ae7a",
+      "library_sha256": "3932d146123f321b96c132bfee2dec5efca4012efa8b31a331b1a3d3c0992cb5",
+      "timer_contract": {
+        "boundary_sha256": "58c7b5bc5d67945d8ab99aa3c0a7bd4fb76c69b45033375dfc3a1316e881ed1f",
+        "begin": 2149265944,
+        "end": 2149266028,
+        "rdcycle_CSR": 3072,
+        "rdinstret_CSR": 3074,
+        "rs1": 0,
+        "after_begin_fence_pc": 2149265956,
+        "after_begin_fence_word": 267386895,
+        "unroll_factor": 128,
+        "sentinel": "complete physical VD store -> fence -> dependent load -> oracle-prefix compare branch -> fence -> rdcycle",
+        "archival_after_end": 2149266028,
+        "ordering_qualified": false,
+        "explicit_protocol": "full_static_semantic_chain_common_count_tag_128_v1"
+      },
+      "compile_words": {
+        "helpers": {
+          "widen": {
+            "address": 2149266172,
+            "bytes": 9736,
+            "source_address": 2148158080,
+            "source_step_words": 21,
+            "semantic_unit_words": 19,
+            "semantic_unit_sha256": "42090a7e8cb721d872c491cec6073faf36443801f68f0b8a13bcae5add397401",
+            "emitted_sha256": "b473ed8120bc7d1252ea14484fb7f69a1ab3e10e3cb88b8581209f49ea13db7b",
+            "units": 128,
+            "common_count_tag": 135073043,
+            "common_return": 32871
+          },
+          "precompute": {
+            "address": 2149275908,
+            "bytes": 1544,
+            "source_address": 2148158620,
+            "source_step_words": 5,
+            "semantic_unit_words": 3,
+            "semantic_unit_sha256": "aa8eed1a89230526a2df0fd287c04713ca3d7241e6ee885a3df7f353fda30766",
+            "emitted_sha256": "71cb3ab8b54842e5773d33eaecf81d2d1346863d568e7953ee1d7923e6874b1f",
+            "units": 128,
+            "common_count_tag": 135073043,
+            "common_return": 32871
+          },
+          "custom": {
+            "address": 2149277452,
+            "bytes": 520,
+            "source_address": 2149266256,
+            "source_step_words": 3,
+            "semantic_unit_words": 1,
+            "semantic_unit_sha256": "d6d5382ced57bbc8869cd76b3bc7723505f6f83bcace0b6dd58ae097647bcef4",
+            "emitted_sha256": "dd10b4fd2904e361813ce0705eaf9534b6524ace622f3d4cf3c7b5a64907b19d",
+            "units": 128,
+            "common_count_tag": 135073043,
+            "common_return": 32871
+          },
+          "empty": {
+            "address": 2149277972,
+            "bytes": 8,
+            "source_address": 2149266340,
+            "source_step_words": 2,
+            "semantic_unit_words": 0,
+            "semantic_unit_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "emitted_sha256": "61c403c3e97fb5701efeaa1d4a8e651d03022a4c48627392483b7edc993b39e0",
+            "units": 128,
+            "common_count_tag": 135073043,
+            "common_return": 32871
+          }
+        }
+      },
+      "IDs": [
+        "v128-el64-e8-mf4-ac-vs"
+      ],
+      "actual_VM_job": "20261129T104909Z-job-c98b7bf3",
+      "ledger": "static-chain-ac-vs-N128-01-N128-r02",
+      "actual_job_record_sha256": "91836362191b17f69694e5aa538c30f0b53883c6dceab302826be38af22aa0d4",
+      "delivery_sha256": "450731645131d0d35fd0746b329044842cda32c43e50c408a902dbdf9e5210c3",
+      "archive_sha256": "fa2355a769a0aec092039413a3f545c3dcafda334bd91c44a649852b7ef052e9",
+      "A_emu_sha256": "725f58b1c30605e1859be97a335dc928ad67f396fe6e341be79517afc0ec50db",
+      "reference_sha256": "8fbe0316531428e1457e4d80f5270d3cfcdec63dedfb42c933fb9038ca746191",
+      "functional_gate_sha256": "dbeb25186adb8d24a818bef641b0171799f0317f464d5a2db0683122458e62ac",
+      "jobs": {
+        "static-N128-000-A": {
+          "IDs": [
+            "v128-el64-e8-mf4-ac-vs"
+          ],
+          "names": {
+            "v128-el64-e8-mf4-ac-vs": [
+              "widen",
+              "precompute"
+            ]
+          },
+          "fixture_sha256": "77447c29b6c52ab2fd6dbde8f499dd75e88d797e8200f89d3295416c299de6c7",
+          "ELF_sha256": "042a668c9e20cadc483310a42325764a584449f3776867db0118277a770318e6",
+          "public_ELF_sha256": "99b978d4737ad50f1749e5dd4239bced53dc74d0b748af60dbc36617b977cdab",
+          "PT_LOAD": [
+            {
+              "address": 2147483648,
+              "filesz": 1794444,
+              "memsz": 1794444,
+              "flags": 5,
+              "sha256": "f5db616d1772d0b6f53c525ab148a50a308f231f5aed717c6c865d361a8882d1"
+            },
+            {
+              "address": 2149278096,
+              "filesz": 2056,
+              "memsz": 2056,
+              "flags": 4,
+              "sha256": "3f5ee2df2432d212af2ee55fb54a5e5a3f69df781f3651b9bd5a79d4f0867c5e"
+            },
+            {
+              "address": 2149280192,
+              "filesz": 0,
+              "memsz": 10304,
+              "flags": 6,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "receipt_sha256": "89c2d055694917c8512346ffcf232142e06072785f6717102b175e8fec274577",
+          "raw_sha256": "0e89ce03afcd6ea0763c7d5f8f4aa3ee7d75c08c8a2f7732a50e391c1f3d7818"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "source": [
+      "public-source-compact"
+    ],
+    "rtl": [
+      "public-HDL-A",
+      "public-HDL-B"
+    ],
+    "verification": [
+      "public-verification8"
+    ],
+    "nemu": [
+      "public-nemu-source-only",
+      "public-nemu-actual-proof"
+    ],
+    "cross": [
+      "public-cross84-proof"
+    ],
+    "legal": [
+      "public-legal-triples-proof"
+    ],
+    "nemu-pruned": [
+      "pruned-offline-proof2426"
+    ],
+    "experiments": [
+      "experiment-wide-fragments",
+      "experiment-ppa-replay",
+      "experiment-ppa-routed"
+    ],
+    "phase1": [
+      "phase1-originals"
+    ],
+    "research": [
+      "research-primary-evidence"
+    ],
+    "functional": [
+      "public-functional-complete"
+    ],
+    "phase2": [
+      "phase2-formal"
+    ],
+    "stage32": [
+      "stage32-certificate",
+      "stage32-counter-nemu"
+    ],
+    "stage33-A": [
+      "stage33-A-originals",
+      "stage33-A-originals-index",
+      "stage33-A-materials"
+    ],
+    "competition-documents": [
+      "competition-documents-final"
+    ]
+  }
+}

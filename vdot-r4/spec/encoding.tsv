@@ -1,0 +1,15 @@
+suffix	mode	mnemonic	match	mask	funct3	mode_bit26	opcode	source1_field	source1_bits	source2_bits	destination_bits	mask_control_bit	uop_split
+vv	OW	vdot.vv	0xb000200b	0xfc00707f	010	0	0x0b	vs1	19:15	24:20	11:7	25	VEC_VVV
+vv	AC	vdotacc.vv	0xb400200b	0xfc00707f	010	1	0x0b	vs1	19:15	24:20	11:7	25	VEC_VVV
+vx	OW	vdot.vx	0xb000400b	0xfc00707f	100	0	0x0b	rs1	19:15	24:20	11:7	25	VEC_VXV
+vx	AC	vdotacc.vx	0xb400400b	0xfc00707f	100	1	0x0b	rs1	19:15	24:20	11:7	25	VEC_VXV
+vi	OW	vdot.vi	0xb000300b	0xfc00707f	011	0	0x0b	simm5	19:15	24:20	11:7	25	VEC_VXV
+vi	AC	vdotacc.vi	0xb400300b	0xfc00707f	011	1	0x0b	simm5	19:15	24:20	11:7	25	VEC_VXV
+vs	OW	vdot.vs	0xb000000b	0xfc00707f	000	0	0x0b	vs1	19:15	24:20	11:7	25	reduction-tree
+vs	AC	vdotacc.vs	0xb400000b	0xfc00707f	000	1	0x0b	vs1	19:15	24:20	11:7	25	reduction-tree
+wv	OW	vdot.wv	0xb000100b	0xfc00707f	001	0	0x0b	vs1	19:15	24:20	11:7	25	wide-vector-source
+wv	AC	vdotacc.wv	0xb400100b	0xfc00707f	001	1	0x0b	vs1	19:15	24:20	11:7	25	wide-vector-source
+wx	OW	vdot.wx	0xb000500b	0xfc00707f	101	0	0x0b	rs1	19:15	24:20	11:7	25	wide-i2v-source
+wx	AC	vdotacc.wx	0xb400500b	0xfc00707f	101	1	0x0b	rs1	19:15	24:20	11:7	25	wide-i2v-source
+wi	OW	vdot.wi	0xb000600b	0xfc00707f	110	0	0x0b	simm5	19:15	24:20	11:7	25	wide-i2v-source
+wi	AC	vdotacc.wi	0xb400600b	0xfc00707f	110	1	0x0b	simm5	19:15	24:20	11:7	25	wide-i2v-source

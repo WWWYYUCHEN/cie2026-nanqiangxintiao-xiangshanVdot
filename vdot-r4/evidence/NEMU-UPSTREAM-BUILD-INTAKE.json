@@ -1,0 +1,20 @@
+{
+  "owner_build_log_sha256": "7e2e4f9615748defacc9789a0d73b72c5ba5af945588ed37dc28ec7fec34789c",
+  "status": "ACTUAL_SOURCE_ONLY_CLI_REFERENCE_COMPILE_AND_REPRESENTATIVE_RUNTIME_ACCEPTED",
+  "new_cli_sha256": "b8974274b264f34d36726d35550be8c8d3650ff787e5601192b011d772fc23a2",
+  "new_ref_sha256": "1e8c7e198aa4b781e85cca81fdea2466acffcb24a3cd4ce3c880b407582f9a19",
+  "actual_SoftFloat_compiles_each": 309,
+  "compiler_event_objects": {
+    "cli": 413,
+    "ref": 409
+  },
+  "additional_bootstrap_compiles_each": 9,
+  "historical_byte_identical": false,
+  "runtime_ABI_acceptance_not_received": false,
+  "active_reference_not_replaced": true,
+  "public_toolkit_pruned_native_qualification_pending": true,
+  "upstream_certificate": "evidence/NEMU-ACTUAL-INTAKE.json",
+  "new_binary_rows": 2426,
+  "historical_comparison_rows": 36,
+  "production_ref_retained": true
+}

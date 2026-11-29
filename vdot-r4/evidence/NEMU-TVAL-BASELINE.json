@@ -1,0 +1,113 @@
+{
+  "schema": "nemu-source-only-tval-provenance-compatibility-v2",
+  "official_comparison_commit": "a48a11f208ff81ad765591d83271d1b339fb3861",
+  "official_tree": "a72823eca3d27c63de0ebeea26cb1dc720b3534a",
+  "files": [
+    {
+      "path": "src/isa/riscv64/local-include/trapinfo.h",
+      "sources": {
+        "official_a48a": {
+          "sha256": "b65fa5b4e4e319e56852e07cdb83c92657adff438328af9470cbeb093596d262",
+          "bytes": 1000,
+          "contains_shared_flag": false
+        },
+        "task_start_primary": {
+          "sha256": "b65fa5b4e4e319e56852e07cdb83c92657adff438328af9470cbeb093596d262",
+          "bytes": 1000,
+          "contains_shared_flag": false
+        },
+        "task_start_alternate": {
+          "sha256": "b65fa5b4e4e319e56852e07cdb83c92657adff438328af9470cbeb093596d262",
+          "bytes": 1000,
+          "contains_shared_flag": false
+        },
+        "captured_R2": {
+          "sha256": "abfbeb982d2f68c2c76537aa1e26dc659fea4fb2682dfbe6b66b8c148343d8c2",
+          "bytes": 1033,
+          "contains_shared_flag": true
+        },
+        "selected_R3": {
+          "sha256": "abfbeb982d2f68c2c76537aa1e26dc659fea4fb2682dfbe6b66b8c148343d8c2",
+          "bytes": 1033,
+          "contains_shared_flag": true
+        }
+      }
+    },
+    {
+      "path": "src/isa/riscv64/system/intr.c",
+      "sources": {
+        "official_a48a": {
+          "sha256": "24f5ac2e97a7b8b6ad5b5e9929c13f4fe6e605f945229a317fa8277586010bd6",
+          "bytes": 13322,
+          "contains_shared_flag": false
+        },
+        "task_start_primary": {
+          "sha256": "24f5ac2e97a7b8b6ad5b5e9929c13f4fe6e605f945229a317fa8277586010bd6",
+          "bytes": 13322,
+          "contains_shared_flag": false
+        },
+        "task_start_alternate": {
+          "sha256": "24f5ac2e97a7b8b6ad5b5e9929c13f4fe6e605f945229a317fa8277586010bd6",
+          "bytes": 13322,
+          "contains_shared_flag": false
+        },
+        "captured_R2": {
+          "sha256": "a4ae19b18f4e79b75b27022fe8e7bbc04d03e18f2b1be7ab29530982837b728b",
+          "bytes": 13397,
+          "contains_shared_flag": true
+        },
+        "selected_R3": {
+          "sha256": "a4ae19b18f4e79b75b27022fe8e7bbc04d03e18f2b1be7ab29530982837b728b",
+          "bytes": 13397,
+          "contains_shared_flag": true
+        }
+      }
+    }
+  ],
+  "first_introducing_commit": "UNKNOWN_not_recovered_from_dangling_alternate_Git_pointer",
+  "earliest_verified_available_baseline": "captured R2; inherited unchanged by selected R3 and current source-only inputs",
+  "full_official_replay_scope": {
+    "official_blobs": 538,
+    "unchanged": 529,
+    "modified": 9,
+    "added": 2,
+    "missing": 0,
+    "pure_VDOT_only": false
+  },
+  "static_behavior": {
+    "trapinfo": "adds bool zero_illegal_inst_tval to shared trap state",
+    "intr": "helper applies to VS illegal vstval and S/M illegal or virtual instruction stval/mtval",
+    "flag0": "exact original CONFIG_TVAL_EX_II rule",
+    "flag1": "can also zero non-VDOT tval; broader than VDOT"
+  },
+  "new_compiled_C_scan": {
+    "all_units": 186,
+    "NEMU_units": 168,
+    "bootstrap_units": 18,
+    "direct_assignments": 0,
+    "limit": "no explicit setter in inspected text; no formal proof against indirect memory writes"
+  },
+  "actual_tests": {
+    "new_CLI_and_reference_rows": 36,
+    "historical_CLI_and_reference_rows": 36,
+    "distinct_cases": 18,
+    "standard_cases": 4,
+    "VDOT_suffix_mode_VSOff_cases": 14,
+    "four_raw_sha256": "66372838633587476acdb15fa464c5411012af0d9bc8b47ed5f91f48672de8bf",
+    "all_mcause2_exact_PC_nonzero_instruction_mtval_and_VSOff": true,
+    "no_flag_forcing": true,
+    "not_covered": [
+      "S/VS delegation and EX_VI",
+      "forced flag1 path",
+      "all standard illegal encodings"
+    ]
+  },
+  "necessity_judgment": "not required to obtain the tested VDOT/standard trap semantics when flag0; not proven necessary as a VDOT feature. Retention is required to replay the exact selected source/internal layout identity. Do not silently remove it or replace8fbe; any future change needs a separate shared revision and qualification.",
+  "standard240": "existing A/B480 + current new CLI/ref480 are legal-only and do not substitute for these illegal tests",
+  "new_NEMU_source_changes": 0,
+  "production_reference_replaced": false,
+  "owner_original_sha256": "821ad1d999571b8de4e654f7bf6b0ec5b589b59fca9205ad6206f96a5a0c8f3c",
+  "projection": "Only absolute source-locator fields removed; all source hashes and findings retained.",
+  "independent_physical_source_preimages_rehashed": 10,
+  "historical_introduction_limit": "Official and task-start preimages lack the hook; captured R2 contains it. Original alternate HEAD and first introducing commit are unknown."
+}

@@ -1,0 +1,11 @@
+diff --git a/src/main/scala/yunsuan/vector/VectorALU/AluMain.scala b/src/main/scala/yunsuan/vector/VectorALU/AluMain.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..a48f98d16c3c1d9c8fa79fa9ca9b1afec5fabbf6
+--- /dev/null
++++ b/src/main/scala/yunsuan/vector/VectorALU/AluMain.scala
+@@ -0,0 +1,5 @@
++package yunsuan.vector.alu
++
++object AluMain extends App {
++  circt.stage.ChiselStage.emitSystemVerilog(new VIntFixpAlu64b)
++}
