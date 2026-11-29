@@ -1,3 +1,0 @@
-NAME = vadd_m2_pr
-SRCS = vadd.c
-include $(AM_HOME)/Makefile.app

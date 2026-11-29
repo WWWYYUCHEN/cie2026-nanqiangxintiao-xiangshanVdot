@@ -1,3 +1,0 @@
-NAME = vadd_nop
-SRCS = vadd.c
-include $(AM_HOME)/Makefile.app

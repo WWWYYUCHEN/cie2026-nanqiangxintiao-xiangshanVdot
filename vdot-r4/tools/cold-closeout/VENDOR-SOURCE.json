@@ -1,8 +1,0 @@
-{
-  "source_relative_to_family": "core-r4/main-submission-01/check_github_assets.py",
-  "sha256": "d31e497fc2afe48021ea91f4ca474487add30cd69780d0b88bdcfc2059ffb16b",
-  "bytes": 10648,
-  "exact_copy": true,
-  "observed": "2026-11-29T12:35:54.233955+08:00",
-  "owner_source_modified": false
-}
